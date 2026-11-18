@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Hunger for Power</string>
+    <string name="title_activity_main">Hunger for Power</string>
+    <string name="package_name">com.hungerforpower.game</string>
+    <string name="custom_url_scheme">com.hungerforpower.game</string>
+</resources>

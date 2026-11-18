@@ -1,0 +1,1471 @@
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #1b2227;
+}
+
+#world {
+  display: block;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  /* The game handles every gesture itself; the browser must not scroll or zoom the page. */
+  touch-action: none;
+}
+
+/*
+ * How high the bar along the upper edge of the window is, how much the captains' name plates
+ * take while they wait under it, and how wide the small map is.
+ */
+:root {
+  --bar: 36px;
+  --roster: 54px;
+  --map: clamp(96px, 22vmin, 168px);
+}
+
+/* Under a finger the buttons of the bar are as large as a finger wants them. */
+@media (pointer: coarse) {
+  :root {
+    --bar: 48px;
+  }
+}
+
+/*
+ * The bar along the upper edge: the menu, the date, the balance of power, and the buttons that
+ * hold the game and set its speed. Only the buttons take a press; a press anywhere else on
+ * the bar reaches the world under it.
+ */
+#bar {
+  position: fixed;
+  top: max(4px, env(safe-area-inset-top));
+  left: max(8px, env(safe-area-inset-left));
+  right: max(8px, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--bar);
+  color: #f1f3f4;
+  font: 12px/1.25 system-ui, sans-serif;
+  pointer-events: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bar-button {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: var(--bar);
+  height: var(--bar);
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  background: rgba(20, 26, 30, 0.86);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+.bar-button svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bar-button:hover,
+.bar-button:focus-visible {
+  border-color: rgba(255, 255, 255, 0.55);
+  outline: none;
+}
+
+/* The game is paused: the button that sets it going again is lit. */
+.bar-pause.is-on {
+  border-color: #e0b84c;
+  color: #e0b84c;
+}
+
+.bar-date {
+  flex: 0 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 0;
+  height: var(--bar);
+  padding: 0 10px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: rgba(20, 26, 30, 0.72);
+  white-space: nowrap;
+}
+
+.bar-day {
+  overflow: hidden;
+  font-weight: 650;
+  text-overflow: ellipsis;
+}
+
+.bar-note {
+  overflow: hidden;
+  color: #fff1a8;
+  font-size: 11px;
+  text-overflow: ellipsis;
+}
+
+.bar-note[hidden] {
+  display: none;
+}
+
+/*
+ * The balance of power: a strip in the bar, a part for every leader in his colour. The
+ * player's part grows from the left; the mark is how far it has to reach to win.
+ */
+#power {
+  position: relative;
+  flex: 1 1 48px;
+  display: flex;
+  min-width: 48px;
+  height: 18px;
+  border-radius: 5px;
+  background: rgba(20, 26, 30, 0.72);
+  box-shadow: 0 0 0 1px rgba(20, 26, 30, 0.72);
+}
+
+/* A part says whose it is and how much, where it has the room. */
+.power-part {
+  flex: 0 0 0;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 650;
+  line-height: 18px;
+  text-align: center;
+  text-shadow: 0 0 2px rgba(0, 0, 0, 0.7);
+  white-space: nowrap;
+  transition: flex-grow 0.6s;
+}
+
+/* On a light colour the writing is dark. */
+.power-part.is-light {
+  color: #14191d;
+  text-shadow: none;
+}
+
+.power-part:first-child {
+  border-radius: 5px 0 0 5px;
+}
+
+.power-part:nth-last-child(2) {
+  border-radius: 0 5px 5px 0;
+}
+
+.power-free {
+  background: rgba(232, 236, 239, 0.34);
+}
+
+.power-goal {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: calc(100% + 6px);
+  margin-left: -1px;
+  border-radius: 1px;
+  background: #fff1a8;
+  box-shadow: 0 0 0 1px rgba(20, 26, 30, 0.8);
+}
+
+/* The readout: the army that takes the orders, and whatever was last looked at. */
+#status {
+  position: fixed;
+  top: calc(max(4px, env(safe-area-inset-top)) + var(--bar) + var(--roster) + 14px);
+  left: max(12px, env(safe-area-inset-left));
+  box-sizing: border-box;
+  max-width: min(46vw, 560px);
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: rgba(20, 26, 30, 0.72);
+  color: #e8ecef;
+  font: 13px/1.4 system-ui, sans-serif;
+  white-space: pre-line;
+  pointer-events: none;
+  user-select: none;
+}
+
+#status:empty {
+  display: none;
+}
+
+/* On a low screen the readout is one line until it is pressed, and one line again at the next press. */
+@media (max-height: 420px) {
+  #status {
+    max-width: min(46vw, 340px);
+    font-size: 12px;
+    cursor: pointer;
+    pointer-events: auto;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  #status:not(.is-open) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* Name tags over settlements. The layer itself takes no clicks; they pass through to the world. */
+#labels {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 1px 7px;
+  border-radius: 9px;
+  background: rgba(20, 26, 30, 0.62);
+  color: #f1f3f4;
+  font: 12px/1.5 system-ui, sans-serif;
+  white-space: nowrap;
+  user-select: none;
+  will-change: transform;
+}
+
+/* What belongs to a leader carries a dot of that leader's colour. */
+.label.is-owned::before {
+  content: '';
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--owner);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55);
+}
+
+/*
+ * Under the name of an army of the player's, how much heart it has (blue) and how much food it
+ * carries of what it can carry (red), as two thin bars across the tag.
+ */
+.label-bars {
+  display: grid;
+  gap: 2px;
+  margin: 1px 0 4px;
+}
+
+.label-bars[hidden],
+.label-bar[hidden] {
+  display: none;
+}
+
+.label-bar {
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.label-fill {
+  height: 100%;
+  width: 0;
+  border-radius: 2px;
+}
+
+.label-bar.is-morale .label-fill {
+  background: #4f9bea;
+}
+
+.label-bar.is-food .label-fill {
+  background: #e0473c;
+}
+
+/*
+ * The arrowhead over the captain of the army that takes the orders, in front of the name
+ * tags. It is put at the top of his head: its point hangs a little above that, and it rises
+ * and falls from there, whether the game runs or not. A dark edge keeps it apart from snow
+ * and from light ground, and around that it glows.
+ */
+.arrowhead {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 0;
+  height: 0;
+  will-change: transform;
+}
+
+.arrowhead svg {
+  position: absolute;
+  bottom: 4px;
+  left: -11px;
+  width: 22px;
+  height: 21px;
+  overflow: visible;
+  filter: drop-shadow(0 0 1px rgba(64, 38, 0, 0.9)) drop-shadow(0 0 4px rgba(255, 208, 84, 0.95))
+    drop-shadow(0 0 9px rgba(255, 190, 60, 0.6));
+  animation: arrowhead-rise 0.6s ease-in-out infinite alternate;
+}
+
+.arrowhead-lit,
+.arrow-lit {
+  fill: #ffe98a;
+}
+
+.arrowhead-shaded,
+.arrow-shaded {
+  fill: #f2b233;
+}
+
+@keyframes arrowhead-rise {
+  to {
+    transform: translateY(-7px);
+  }
+}
+
+/*
+ * The arrow that drops on the spot an army was just sent to, in front of the name tags too.
+ * It is put where its point is to be, and the script lowers it and lets it fade. The same
+ * gold as the arrowhead and the same dark edge, but a slighter glow: it is there for half a
+ * second, to be noticed and not to be looked for.
+ */
+.arrow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  width: 0;
+  height: 0;
+  will-change: transform, opacity;
+}
+
+.arrow svg {
+  position: absolute;
+  bottom: 0;
+  left: -10px;
+  width: 20px;
+  height: 30px;
+  overflow: visible;
+  filter: drop-shadow(0 0 1px rgba(64, 38, 0, 0.9)) drop-shadow(0 0 5px rgba(255, 208, 84, 0.7));
+}
+
+/* Short notices of what has just happened. */
+#feed {
+  position: fixed;
+  top: calc(max(4px, env(safe-area-inset-top)) + var(--bar) + var(--roster) + 14px);
+  right: max(12px, env(safe-area-inset-right));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  max-width: min(340px, 46vw);
+  pointer-events: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The edge of a notice is in the colour of the leader whose doing it was. */
+.feed-item {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 6px 10px;
+  border: 0;
+  border-left: 3px solid var(--edge, #8d98a2);
+  border-radius: 8px;
+  background: rgba(20, 26, 30, 0.8);
+  color: #e8ecef;
+  font: 13px/1.35 system-ui, sans-serif;
+  text-align: left;
+  transition: opacity 0.6s;
+}
+
+/* One that happened somewhere can be pressed, to look there. */
+button.feed-item {
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+button.feed-item:hover,
+button.feed-item:focus-visible {
+  background: rgba(46, 55, 61, 0.96);
+  outline: none;
+}
+
+/* Bad news for the player. */
+.feed-item.is-alarm {
+  background: rgba(82, 30, 24, 0.92);
+}
+
+button.feed-item.is-alarm:hover,
+button.feed-item.is-alarm:focus-visible {
+  background: rgba(104, 38, 30, 0.96);
+}
+
+.feed-item.is-leaving {
+  opacity: 0;
+}
+
+/*
+ * The name plates of the captains. The captains themselves stand at the map, in the world; a
+ * plate floats over its captain's head while he is in the picture, and waits at the upper edge
+ * of the window while he is not. The script moves each plate; here is only how it looks.
+ */
+#captains {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.captain {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  width: 122px;
+  margin: 0;
+  overflow: hidden;
+  padding: 3px 5px 4px;
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  border-radius: 7px;
+  background: rgba(20, 26, 30, 0.9);
+  color: #f1f3f4;
+  font: 10.5px/1.25 system-ui, sans-serif;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  will-change: transform;
+}
+
+/* His name, and beside it a short bar for every stripe he has. */
+.captain-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1px 5px;
+  max-width: 100%;
+}
+
+.captain-name {
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.captain-stripes {
+  display: flex;
+  gap: 2px;
+}
+
+.captain-stripes[hidden] {
+  display: none;
+}
+
+.captain-stripe {
+  width: 3px;
+  height: 10px;
+  border-radius: 1px;
+  background: #e6b93c;
+}
+
+.captain-line {
+  max-width: 100%;
+  overflow: hidden;
+  color: #d5dbdf;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* What his army carries: a long list takes a second line. */
+.captain-kit {
+  color: #fff1a8;
+  text-align: center;
+  white-space: normal;
+}
+
+.captain-kit[hidden] {
+  display: none;
+}
+
+.captain:hover,
+.captain:focus-visible {
+  border-color: rgba(255, 255, 255, 0.55);
+  outline: none;
+}
+
+.captain.is-fighting {
+  border-color: #e2452f;
+}
+
+/* The one the player is giving orders to. */
+.captain.is-picked {
+  border-color: #fff1a8;
+  background: rgba(46, 55, 61, 0.95);
+}
+
+/* A small or narrow screen: smaller plates, so the world stays visible. */
+@media (max-height: 420px), (max-width: 560px) {
+  :root {
+    --roster: 50px;
+  }
+
+  .captain {
+    width: 108px;
+    font-size: 9.5px;
+  }
+
+  .captain-name {
+    font-size: 11px;
+  }
+}
+
+/* An upright phone holds two plates a side only if they are narrow. */
+@media (max-width: 420px) {
+  .captain {
+    width: 88px;
+  }
+}
+
+/*
+ * The battle panel: while the army is attacking, the ways it can fight on, along the bottom
+ * of the window.
+ */
+#battle {
+  position: fixed;
+  left: 50%;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  width: min(540px, calc(100vw - 16px));
+  padding: 7px 9px 9px;
+  border-radius: 10px;
+  background: rgba(20, 26, 30, 0.86);
+  color: #f1f3f4;
+  font: 12px/1.3 system-ui, sans-serif;
+  text-align: center;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#battle[hidden] {
+  display: none;
+}
+
+.battle-title {
+  margin-bottom: 7px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.battle-note {
+  margin: -3px 0 7px;
+  color: #fff1a8;
+}
+
+.battle-note[hidden] {
+  display: none;
+}
+
+.battle-modes {
+  display: flex;
+  gap: 7px;
+}
+
+/* One way of fighting on, coloured by how hard it is. */
+.battle-mode {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  margin: 0;
+  padding: 6px 4px;
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  border-radius: 8px;
+  background: rgba(38, 47, 53, 0.82);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.battle-mode[data-level='0'] {
+  --posture: #86b96a;
+}
+
+.battle-mode[data-level='1'] {
+  --posture: #e0b84c;
+}
+
+.battle-mode[data-level='2'] {
+  --posture: #dd5a44;
+}
+
+.battle-mode:hover,
+.battle-mode:focus-visible {
+  border-color: rgba(255, 255, 255, 0.45);
+  outline: none;
+}
+
+/* The way the army is fighting by now. */
+.battle-mode.is-chosen {
+  border-color: var(--posture);
+  background: rgba(58, 70, 78, 0.96);
+}
+
+/* A way that has been chosen, but the messenger is still on his way with it. */
+.battle-mode.is-pending {
+  border-style: dashed;
+  border-color: var(--posture);
+}
+
+.battle-name {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--posture);
+}
+
+/* What the way means: how hard it presses, and whom it spares. */
+.battle-means {
+  color: #d5dbdf;
+}
+
+.battle-key {
+  position: absolute;
+  top: -7px;
+  right: -5px;
+  min-width: 16px;
+  padding: 0 3px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: #e8ecef;
+  color: #1b2227;
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 16px;
+}
+
+@media (hover: none) {
+  .battle-key {
+    display: none;
+  }
+}
+
+/* A phone on its side has little height to spare. */
+@media (max-height: 420px) {
+  .battle-title {
+    margin-bottom: 5px;
+  }
+
+  .battle-mode {
+    padding: 4px;
+  }
+}
+
+/*
+ * The command wheel. While it is open it covers the window: a press beside it puts it away
+ * instead of reaching the world.
+ */
+#wheel {
+  position: fixed;
+  inset: 0;
+  font: 12px/1.3 system-ui, sans-serif;
+  color: #f1f3f4;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#wheel[hidden] {
+  display: none;
+}
+
+.wheel-backdrop {
+  position: absolute;
+  inset: 0;
+  /* A slight dimming sets the wheel apart from the world it lies over. */
+  background: rgba(12, 16, 19, 0.16);
+  touch-action: none;
+}
+
+/* Name tags would show through between the wheel's items; they step back while it is open. */
+body:has(#wheel:not([hidden])) #labels {
+  opacity: 0.25;
+}
+
+/* A point; everything on the wheel is placed around it. */
+.wheel-hub {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.wheel-item,
+.wheel-centre {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  border-radius: 50%;
+  background: rgba(20, 26, 30, 0.9);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  touch-action: manipulation;
+}
+
+.wheel-item {
+  width: var(--item);
+  height: var(--item);
+}
+
+.wheel-item svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.wheel-name {
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.wheel-detail {
+  min-height: 14px;
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.wheel-detail.is-words {
+  font-size: 10px;
+  line-height: 14px;
+  white-space: nowrap;
+}
+
+.wheel-item:hover,
+.wheel-item:focus-visible,
+.wheel-centre:hover,
+.wheel-centre:focus-visible {
+  border-color: #fff1a8;
+  background: rgba(38, 47, 53, 0.96);
+  outline: none;
+}
+
+.wheel-item.is-off {
+  color: rgba(241, 243, 244, 0.42);
+  border-color: rgba(255, 255, 255, 0.1);
+  cursor: default;
+}
+
+/* The shortcut key, on the rim of the item. */
+.wheel-key {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 16px;
+  padding: 0 3px;
+  box-sizing: border-box;
+  border-radius: 8px;
+  background: #e8ecef;
+  color: #1b2227;
+  font-size: 10px;
+  font-weight: 650;
+  line-height: 16px;
+  text-align: center;
+}
+
+.wheel-item.is-off .wheel-key {
+  opacity: 0.45;
+}
+
+/* Where there is no keyboard to speak of, the keys are not shown. */
+@media (hover: none) {
+  .wheel-key {
+    display: none;
+  }
+}
+
+/* The posture switch, coloured by how hard the posture is. */
+.wheel-centre {
+  left: 0;
+  top: 0;
+  width: 68px;
+  height: 68px;
+  border-width: 3px;
+  border-color: var(--posture);
+}
+
+.wheel-centre .wheel-name {
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.wheel-centre .wheel-detail {
+  font-size: 10px;
+  font-weight: 400;
+  color: var(--posture);
+}
+
+.wheel-centre .wheel-key {
+  top: auto;
+  right: auto;
+  bottom: -8px;
+}
+
+.wheel-centre[data-level='0'] {
+  --posture: #86b96a;
+}
+
+.wheel-centre[data-level='1'] {
+  --posture: #e0b84c;
+}
+
+.wheel-centre[data-level='2'] {
+  --posture: #dd5a44;
+}
+
+.wheel-centre:hover,
+.wheel-centre:focus-visible {
+  border-color: var(--posture);
+}
+
+.wheel-title,
+.wheel-caption {
+  position: absolute;
+  left: 0;
+  box-sizing: border-box;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(20, 26, 30, 0.9);
+  text-align: center;
+  pointer-events: none;
+}
+
+.wheel-title {
+  transform: translate(-50%, -100%);
+  white-space: nowrap;
+}
+
+.wheel-title-name {
+  font-weight: 650;
+}
+
+.wheel-note {
+  color: #fff1a8;
+  font-size: 11px;
+}
+
+.wheel-note[hidden] {
+  display: none;
+}
+
+.wheel-caption {
+  transform: translateX(-50%);
+  color: #d5dbdf;
+}
+
+/*
+ * The screen at the end of a game. It covers the window, so nothing under it can be pressed
+ * until the player has chosen to begin again or to go on.
+ */
+#ending {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(12, 16, 19, 0.6);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#ending[hidden] {
+  display: none;
+}
+
+.ending-card {
+  box-sizing: border-box;
+  width: min(420px, calc(100vw - 24px));
+  max-height: calc(100vh - 16px);
+  padding: 18px 20px 16px;
+  border-top: 6px solid var(--leader);
+  border-radius: 12px;
+  background: rgba(20, 26, 30, 0.96);
+  color: #f1f3f4;
+  font: 14px/1.45 system-ui, sans-serif;
+  text-align: center;
+}
+
+.ending-title {
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 650;
+}
+
+.ending-text {
+  margin: 0 0 14px;
+  color: #d5dbdf;
+}
+
+.ending-buttons {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.ending-button {
+  min-width: 120px;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 16px;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  border-radius: 8px;
+  background: rgba(38, 47, 53, 0.9);
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.ending-button.is-main {
+  border-color: #fff1a8;
+}
+
+.ending-button:hover,
+.ending-button:focus-visible {
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(58, 70, 78, 0.96);
+  outline: none;
+}
+
+/*
+ * The small map, in the lower left corner: the whole island from above. A press or a drag on
+ * it brings the view to that spot.
+ */
+#minimap {
+  position: fixed;
+  left: max(8px, env(safe-area-inset-left));
+  bottom: max(8px, env(safe-area-inset-bottom));
+  width: var(--map);
+  height: var(--map);
+  overflow: hidden;
+  border-radius: 8px;
+  background: #1b2227;
+  box-shadow:
+    0 0 0 1.5px rgba(20, 26, 30, 0.9),
+    0 0 0 2.5px rgba(255, 255, 255, 0.2);
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#minimap canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Where the window is narrow, the battle panel keeps to the right of the small map. */
+@media (max-width: 900px) {
+  #battle {
+    left: calc(50vw + var(--map) / 2 + 4px);
+    width: min(540px, calc(100vw - var(--map) - 32px));
+  }
+}
+
+/* How many pictures are drawn each second, for whoever has asked to see it. */
+#rate {
+  position: fixed;
+  right: max(8px, env(safe-area-inset-right));
+  bottom: max(6px, env(safe-area-inset-bottom));
+  padding: 1px 7px;
+  border-radius: 9px;
+  background: rgba(20, 26, 30, 0.62);
+  color: #d5dbdf;
+  font: 11px/1.5 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  user-select: none;
+}
+
+#rate[hidden] {
+  display: none;
+}
+
+/*
+ * The menus: a card in the middle of the window. It covers the window, so nothing under it can
+ * be pressed. The main menu stands before any game and has nothing behind it.
+ */
+#menu {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(12, 16, 19, 0.6);
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#menu[hidden] {
+  display: none;
+}
+
+/* Until a game is shown there is no island behind the menus: they have the window to themselves. */
+body.is-bare #menu {
+  background: radial-gradient(120% 90% at 50% 15%, #2c3d44 0%, #1b2227 55%, #11161a 100%);
+}
+
+.menu-card {
+  box-sizing: border-box;
+  width: min(400px, calc(100vw - 24px));
+  max-height: calc(100vh - 16px);
+  max-height: calc(100dvh - 16px);
+  padding: 18px 20px 16px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+  border-top: 6px solid #b7352d;
+  border-radius: 12px;
+  background: rgba(20, 26, 30, 0.96);
+  color: #f1f3f4;
+  font: 14px/1.4 system-ui, sans-serif;
+}
+
+.menu-title {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 650;
+  text-align: center;
+}
+
+.is-front .menu-title {
+  margin-bottom: 4px;
+  font-size: 30px;
+  letter-spacing: 0.02em;
+}
+
+.menu-about {
+  margin: 2px 0 0;
+  color: #d5dbdf;
+  text-align: center;
+}
+
+.menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.menu-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.menu-button {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 48px;
+  margin: 0;
+  padding: 5px 14px;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  border-radius: 8px;
+  background: rgba(38, 47, 53, 0.9);
+  color: inherit;
+  font: inherit;
+  font-weight: 650;
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.menu-button.is-main {
+  border-color: #fff1a8;
+}
+
+.menu-button:hover:not(:disabled),
+.menu-button:focus-visible {
+  border-color: rgba(255, 255, 255, 0.6);
+  background: rgba(58, 70, 78, 0.96);
+  outline: none;
+}
+
+.menu-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* It has asked whether it is meant, and waits for the second press. */
+.menu-button.is-asking {
+  border-color: #dd5a44;
+  color: #ffd9d2;
+}
+
+.menu-detail {
+  color: #d5dbdf;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* A line of something that happened, not a heading. */
+.menu-button.is-plain {
+  align-items: flex-start;
+  font-size: 13px;
+  font-weight: 400;
+  text-align: left;
+}
+
+.menu-button.is-plain:disabled {
+  opacity: 1;
+  border-color: rgba(255, 255, 255, 0.1);
+}
+
+/* Something the screen is not there for: lighter, and across the whole width of a list in columns. */
+.menu-button.is-quiet {
+  grid-column: 1 / -1;
+  border-color: rgba(255, 255, 255, 0.12);
+  background: none;
+  font-weight: 400;
+}
+
+/* The small button beside a larger one, or beside a field. */
+.menu-beside {
+  flex: 0 0 auto;
+  min-width: 84px;
+  font-weight: 400;
+}
+
+.menu-back {
+  width: 100%;
+  margin-top: 14px;
+  font-weight: 400;
+}
+
+/* A thing to set: its name to the left, the choice to the right. */
+.menu-set {
+  align-items: center;
+  min-height: 44px;
+}
+
+.menu-label {
+  flex: 1 1 auto;
+  font-weight: 650;
+}
+
+.menu-options {
+  flex: 0 0 auto;
+  display: flex;
+}
+
+.menu-option {
+  box-sizing: border-box;
+  min-width: 58px;
+  min-height: 44px;
+  margin: 0 0 0 -2px;
+  padding: 0 12px;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  background: rgba(38, 47, 53, 0.9);
+  color: #d5dbdf;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.menu-option:first-child {
+  margin-left: 0;
+  border-radius: 8px 0 0 8px;
+}
+
+.menu-option:last-child {
+  border-radius: 0 8px 8px 0;
+}
+
+.menu-option:hover,
+.menu-option:focus-visible {
+  position: relative;
+  border-color: rgba(255, 255, 255, 0.6);
+  outline: none;
+}
+
+.menu-option.is-on {
+  position: relative;
+  border-color: #fff1a8;
+  background: rgba(58, 70, 78, 0.96);
+  color: #f1f3f4;
+  font-weight: 650;
+}
+
+.menu-field {
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  width: 110px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 10px;
+  border: 2px solid rgba(255, 255, 255, 0.22);
+  border-radius: 8px;
+  background: #11161a;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  user-select: text;
+}
+
+.menu-field:focus-visible {
+  border-color: #fff1a8;
+  outline: none;
+}
+
+.menu-note {
+  margin: 0;
+  color: #fff1a8;
+  font-size: 13px;
+  text-align: center;
+}
+
+/*
+ * A very long list of buttons, such as the islands of the campaign, goes in two columns where
+ * the window has the width for them and not the height for one.
+ */
+@media (min-width: 620px) and (max-height: 960px) {
+  .menu-card:has(.is-long) {
+    width: min(600px, calc(100vw - 24px));
+  }
+
+  .menu-list.is-long {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .menu-list.is-long .menu-note {
+    grid-column: 1 / -1;
+  }
+}
+
+/* A low window: the long lists of buttons go in two columns, and everything is a little closer. */
+@media (max-height: 520px) {
+  .menu-card {
+    padding: 12px 16px;
+  }
+
+  .menu-card:has(.is-many) {
+    width: min(600px, calc(100vw - 24px));
+  }
+
+  .menu-title,
+  .is-front .menu-title {
+    font-size: 20px;
+  }
+
+  .menu-list {
+    margin-top: 10px;
+  }
+
+  .menu-list.is-many {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* A note among the buttons has the whole width. */
+  .menu-list.is-many .menu-note {
+    grid-column: 1 / -1;
+  }
+
+  .menu-back {
+    margin-top: 10px;
+  }
+}
+
+/* What covers the window while an island is made ready. */
+#veil {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(120% 90% at 50% 15%, #2c3d44 0%, #1b2227 55%, #11161a 100%);
+  color: #d5dbdf;
+  font: 16px/1.4 system-ui, sans-serif;
+  user-select: none;
+}
+
+#veil[hidden] {
+  display: none;
+}
+
+/*
+ * The page of models: what the game is drawn with, each turning on a stand of its own. It has
+ * the window to itself, and scrolls where the window is too low for all of it.
+ */
+#models {
+  position: fixed;
+  inset: 0;
+  box-sizing: border-box;
+  overflow-y: auto;
+  padding: 18px max(16px, env(safe-area-inset-right)) 28px max(16px, env(safe-area-inset-left));
+  background: radial-gradient(120% 90% at 50% 15%, #2c3d44 0%, #1b2227 55%, #11161a 100%);
+  color: #f1f3f4;
+  font: 14px/1.4 system-ui, sans-serif;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+}
+
+/* One picture over the whole window, drawn into wherever a stand is. Presses go through it. */
+.models-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  pointer-events: none;
+}
+
+.models-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  max-width: 1100px;
+  margin: 0 auto 4px;
+}
+
+.models-title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 650;
+}
+
+.models-lead {
+  flex: 1 1 320px;
+  margin: 0;
+  color: #d5dbdf;
+  font-size: 13px;
+}
+
+.models-picks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+}
+
+.models-set {
+  gap: 10px;
+}
+
+.models-back {
+  flex: 0 0 auto;
+  min-height: 44px;
+  font-weight: 400;
+}
+
+.models-section {
+  max-width: 1100px;
+  margin: 14px auto 0;
+}
+
+.models-kind {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.models-about {
+  margin: 2px 0 8px;
+  color: #d5dbdf;
+  font-size: 13px;
+}
+
+.models-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 10px;
+}
+
+.model-card {
+  margin: 0;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+  background: rgba(20, 26, 30, 0.9);
+}
+
+/* A model the game does not draw as the list stands. */
+.model-card.is-unused {
+  border-style: dashed;
+}
+
+/* The stand: a drag across it turns the model, a drag up or down still scrolls the page under a finger. */
+.model-stage {
+  aspect-ratio: 1 / 1;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.model-stage:active {
+  cursor: grabbing;
+}
+
+.model-words {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 10px 8px;
+}
+
+.model-name {
+  font-weight: 650;
+  text-transform: capitalize;
+}
+
+.model-use {
+  color: #d5dbdf;
+  font-size: 12px;
+}
