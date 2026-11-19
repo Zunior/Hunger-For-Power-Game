@@ -2,6 +2,13 @@
 
 What each stage of the game added, newest first.
 
+## 2026-11-19 — Villages and the army
+
+- Settlements with houses, villagers who go out to their work, and food stores
+- Four seasons, each with its own look on land and trees
+- The player's army: it finds its way round sea, rock and houses, and eats
+- The order wheel (move, gather food, recruit, garrison), three postures, and loyalty
+
 ## 2026-11-18 — Island, terrain and camera
 
 - Project set up: Vite, TypeScript, Three.js, Vitest, and a Capacitor shell for Android
