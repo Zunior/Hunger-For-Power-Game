@@ -2,6 +2,12 @@
 
 What each stage of the game added, newest first.
 
+## 2026-11-19 — Fights, captains and messengers
+
+- Attacks on settlements and on armies, with morale, and places changing hands
+- More captains from the bigger places taken, standing around the far sides of the map
+- Orders go by messenger, and a captain further away gets them later
+
 ## 2026-11-19 — Villages and the army
 
 - Settlements with houses, villagers who go out to their work, and food stores
