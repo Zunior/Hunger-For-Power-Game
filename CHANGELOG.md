@@ -2,6 +2,12 @@
 
 What each stage of the game added, newest first.
 
+## 2026-11-21 — Weapons, boats and the cannon
+
+- Mines, and one kind of item made in most settlements
+- Soldiers fetch wood or ore and make bows, swords, boats and the cannon
+- Archers shoot from where they stand, and an army with boats crosses water
+
 ## 2026-11-19 — Fights, captains and messengers
 
 - Attacks on settlements and on armies, with morale, and places changing hands
