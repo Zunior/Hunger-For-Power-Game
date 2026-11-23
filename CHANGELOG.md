@@ -2,6 +2,12 @@
 
 What each stage of the game added, newest first.
 
+## 2026-11-23 — Rivals, weather, menu and saves
+
+- Rival leaders who build up and attack as the player does, a bar of who holds how much, and winning and losing
+- Rain and snow, which slow a march
+- A main menu, new games, saving and loading, and settings
+
 ## 2026-11-21 — Weapons, boats and the cannon
 
 - Mines, and one kind of item made in most settlements
