@@ -2,6 +2,13 @@
 
 What each stage of the game added, newest first.
 
+## 2026-11-24 — The campaign: ten islands
+
+- Ten islands played one after another, each bigger and harder, with captains who keep their stripes
+- Rivals make boats and cross the water too
+- A first pass on the look: shadows, a moving sea, a graded sky, and trees in boughs and leaves from close by
+- A page of models, to see what the game is drawn with
+
 ## 2026-11-23 — Rivals, weather, menu and saves
 
 - Rival leaders who build up and attack as the player does, a bar of who holds how much, and winning and losing
