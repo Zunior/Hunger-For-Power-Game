@@ -2,6 +2,13 @@
 
 What each stage of the game added, newest first.
 
+## 2026-11-26 — A new look
+
+- Medieval houses and a town hall
+- People who move: they walk, stand and look about, row their boats and fight
+- Fields of corn and greens, and a mine driven into the hillside
+- Rowing boats, and a cannon served by two soldiers
+
 ## 2026-11-24 — The campaign: ten islands
 
 - Ten islands played one after another, each bigger and harder, with captains who keep their stripes
