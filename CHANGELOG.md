@@ -2,6 +2,13 @@
 
 What each stage of the game added, newest first.
 
+## 2026-11-30 — People who keep apart, and models by others
+
+- Nobody walks through anybody, and armies take their corners in curves
+- Every villager has a house; in a fight villagers flee or fall one by one
+- Sheep and windmills, and a few models by other people, with credits
+- A README, and the full plan of the game
+
 ## 2026-11-26 — A new look
 
 - Medieval houses and a town hall
