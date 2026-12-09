@@ -5,6 +5,8 @@ start with a small warband on a generated island and win by bringing a decisive 
 people and land under your banner: feed your army, give your captains orders that take time to
 reach them, arm your soldiers in the villages you hold, and cross the water when you must.
 
+![Your captain stands at the edge of the island, with your army near the village of Rathdale and the hills, rivers and villages beyond](docs/screenshot.png)
+
 It runs in the browser and as an Android app, from one codebase: TypeScript, Three.js, Vite
 and Capacitor. Almost everything on screen is made in code; a few models are by other people
 (see Credits).
