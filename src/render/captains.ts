@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { World } from '../sim/world/world';
-import type { Board } from './camera';
-import { surfaceY } from './space';
+import { onBoardAt, type Board } from './camera';
+import { TABLE } from './table';
 
 /** What a captain's army is about, which shows in how he holds himself. */
 export type Bearing = 'standing' | 'marching' | 'fighting' | 'hungry';
@@ -31,16 +31,16 @@ export interface CaptainLook {
 export interface CaptainsView {
   group: THREE.Group;
   /**
-   * Stands these captains behind the far side of the board, the part of the map in the
-   * picture, seen by a camera that stands at `eye`, and moves them by `dtSeconds`: they
-   * breathe, look at the map where their army is, and hold themselves as their army is doing.
-   * The first stands to the left, the next to the right, and so on. They are as big beside the
-   * board whatever it holds: the board is their table.
+   * Stands these captains behind the far and right sides of the table round the board, the part of the
+   * map in the picture, seen by a camera that stands at `eye`, and moves them by `dtSeconds`:
+   * they breathe, look at the map where their army is, and hold themselves as their army is
+   * doing. The first stands behind the far side, the next behind the right side, and so on.
+   * They are as big beside the board whatever it holds, as the table is.
    */
   update(looks: readonly CaptainLook[], board: Board, eye: THREE.Vector3, dtSeconds: number): void;
   /**
    * Puts two points of a captain into `crown` and `hips`, as points of the scene: the top of
-   * his head, over which his name plate floats, and his hips. False when he is not there.
+   * his head and his hips. False when he is not there.
    */
   span(id: number, crown: THREE.Vector3, hips: THREE.Vector3): boolean;
   /** The captain a ray meets first, and how far along it, or null when it meets none. */
@@ -54,30 +54,20 @@ export interface CaptainsView {
  * less of the map he is as much smaller: the table is a table whatever is drawn on it. (Since
  * 2026-11-30, when the board came to be seen square on, 54 tiles: as big beside a board that
  * reaches so far to its sides as the 76 he was beside a diamond that reached as far to its
- * corners, which the eye saw from about as far off.)
+ * corners, which the eye saw from about as far off. From 2026-12-11, at the player's word,
+ * three times as tall as that, 162, in two steps. Since 2026-12-12, two thirds of that, 108:
+ * the player wanted the map half as big again in the picture, and the captains standing up to
+ * the bar, and so they are about as tall in the picture as before beside a board half as wide
+ * again.)
  */
-const HEIGHT = 54;
+const HEIGHT = 108;
 const FULL_MAP = 128;
 /** How far it is from the middle of such a board to each of its sides, in tiles. */
 const FULL_REACH = FULL_MAP / 2;
-/** How far outside the far edge of the map the middle of his body is: his belly is at the edge. */
-const TABLE_GAP = 4.25;
-/**
- * How far outside the left or right edge of the map the middle of his body is: a step back
- * from it, so that in the picture he stands beside the map, where none of it is behind him,
- * and the map is not hidden by him.
- */
-const SIDE_GAP = 14;
-/**
- * The captains stand with their hips as high as the highest ground along the sides of the
- * board where they stand, so that a hill there does not hide them; but no higher above the
- * middle of the board than this share of its reach, so that they stay in the picture. The
- * ground along each such side is looked at in so many places, for that and for the lowest of it.
- */
-const MOST_RISE = 0.06;
-const SIDE_LOOKS = 32;
+/** How far behind the edge of the table the middle of his body is: his belly is at the edge. */
+const TABLE_GAP = 0.079 * HEIGHT;
 /** Whoever does not find room at the edge any more stands this much further back. */
-const SECOND_ROW = 21;
+const SECOND_ROW = 0.389 * HEIGHT;
 /**
  * A stripe is a band around each sleeve. The first few are on the upper arm, the next on the
  * forearm, and beyond that there is no room for more: measured down the arm from the shoulder
@@ -91,66 +81,68 @@ const FORE_STRIPES = { from: 0.02, step: 0.018, wide: 0.03, narrow: 0.026, long:
 const STRIPE_PROUD = 0.0045;
 /** How high the top of his headgear is above his hips, in body heights. */
 const CROWN = 0.585;
-/** How far below his hips the soles of his boots are, in body heights: the rest of his height. */
-const FEET = 1 - CROWN;
 /**
- * How far in front of the middle of his body the toes of his boots are, how far behind it his
- * heels, and how far to either side the outer edges of his boots, in body heights.
- */
-const TOES = 0.09;
-const HEELS = 0.045;
-const BOOTS_OUT = 0.1;
-/**
- * The board hides him from the line its edge makes in the picture downward, wherever that edge
- * is lowest in front of him: mostly the sea (since 2026-11-30, at the player's word; before, he
- * was cut off level at his hips, and where the edge before him was lower, he hung over nothing).
- * What of him reaches further over the edge than this, in body heights, is in front of it, over
- * the map: his sword as he strikes. His feet are kept this far below the line, and where the edge is so far
- * down that they would not be, he stands lower.
+ * The table hides him from the line its edge in front of him makes in the picture downward
+ * (since 2026-12-12; from 2026-11-30, the edge of the map, where it was lowest in front of him;
+ * before, he was cut off level at his hips). What of him reaches further over the edge than
+ * this, in body heights, is in front of it, over the table: his sword as he strikes.
  */
 const OVER_EDGE = 0.045;
-const FEET_CLEAR = 0.03;
 /**
- * The edge in front of him is looked at for this far to either side of the middle of his body,
- * in body heights, so far as the side goes: his cloak spreads nearly as wide. It is looked at
- * in so many places.
+ * He stands so that the line of that edge crosses him at his waist: at the buckle of his belt,
+ * this high above his hips and this far in front of their middle, in body heights (since
+ * 2026-12-11, at the player's word; before, his hips were level with the middle of the board,
+ * and the edge crossed him anywhere from his chest to below his boots). The table lies level,
+ * so the captains all stand as high.
  */
-const IN_FRONT = 0.3;
-const FRONT_LOOKS = 12;
-/** A side of the board a captain stands at: as the player looks at the map, the one to the left or the right, or the far one. */
-type Side = 'left' | 'right' | 'far';
+const WAIST = { up: 0.035, ahead: 0.078 } as const;
 /**
- * Where they stand at the table: at its left and right sides, the first to the left, the next
- * to the right, and the next two nearer the player, far enough apart that in the picture none
- * stands in front of another; the next three behind the far side, to the left, to the right and
- * in the middle. Each at a share of the way from the middle of his side toward its far end, or
- * behind the far side toward its right end (since 2026-11-30, at the player's word, when the
- * board came to be seen square on: the sides use the room the picture has beside the board;
- * before, they stood around the two far sides of a diamond).
+ * A side of the table a captain stands behind, as the player looks at it: its far side, along
+ * the top of the picture, to the left of its far corner, or its right side, which runs down to
+ * the right from there.
  */
-const PLACES: readonly { side: Side; at: number }[] = [
-  { side: 'left', at: 0.35 },
-  { side: 'right', at: 0.35 },
-  { side: 'left', at: -0.35 },
-  { side: 'right', at: -0.35 },
-  { side: 'far', at: -0.45 },
-  { side: 'far', at: 0.45 },
-  { side: 'far', at: 0 },
+type Side = 'far' | 'right';
+/**
+ * Where they stand at the table: behind its far side and its right side, two at each before more
+ * come; the player himself behind the far side, to the left, his first captain behind the right
+ * side, nearest its far corner, the next behind the far side nearest that corner, and the next
+ * further down the right side (since 2026-12-12, at the player's word, when the board came to be
+ * seen at a slant and a table was drawn round it: "2 on the top and 2 on the right side"; from
+ * 2026-11-30, at the left and right sides of the board seen square on, and before, behind the
+ * two far sides of the board seen as a diamond). Each stands so far from the far corner of the
+ * table along its side, in reaches of the board.
+ */
+const PLACES: readonly { side: Side; from: number }[] = [
+  { side: 'far', from: 3.0 },
+  { side: 'right', from: 0.7 },
+  { side: 'far', from: 1.6 },
+  { side: 'right', from: 1.9 },
+  { side: 'far', from: 4.3 },
+  { side: 'right', from: 3.1 },
 ];
 /** How far out from the middle of his body a captain reaches to either side, his arms and cloak with him, in body heights. */
 const HALF_WIDE = 0.25;
+
+/**
+ * Where a captain stands, as a point of a board that reaches one tile from its middle to each
+ * side: across it and along it, as `onBoardAt` in camera.ts and the table have them. Those of
+ * the second row and on stand further back.
+ */
+function stationOf(place: { side: Side; from: number }, row: number): { x: number; z: number } {
+  const edge = 1 + TABLE.margin;
+  const back = (TABLE_GAP + row * SECOND_ROW) / FULL_REACH;
+  return place.side === 'far' ? { x: edge - place.from, z: -edge - back } : { x: edge + back, z: -edge + place.from };
+}
+
 /**
  * What the picture has to leave room for around the board, for a board that reaches one tile
- * from its middle to each side: how high above the board the crown of a captain is; how far
- * toward its far side from its middle the furthest of the first four stand, the plates over
- * their heads with them; how far toward its near side the nearest of them stand; and how far
- * out from its middle to the left and right they reach.
+ * from its middle to each side: how high above the table the crown of a captain is; how far out
+ * from the middle of his body he reaches to either side; and where the first four stand.
  */
 export const CAPTAIN_ROOM = {
-  crown: (CROWN * HEIGHT) / FULL_REACH,
-  farthest: Math.max(...PLACES.slice(0, 4).map((place) => place.at)),
-  nearest: -Math.min(...PLACES.slice(0, 4).map((place) => place.at)),
-  aside: 1 + (SIDE_GAP + HALF_WIDE * HEIGHT) / FULL_REACH,
+  crown: ((CROWN - WAIST.up) * HEIGHT) / FULL_REACH,
+  wide: (HALF_WIDE * HEIGHT) / FULL_REACH,
+  stations: PLACES.slice(0, 4).map((place) => stationOf(place, 0)),
 } as const;
 /** How quickly he turns his head and changes how he holds himself, per second. */
 const TURN = 5;
@@ -224,8 +216,8 @@ interface Figure {
   bands: THREE.Mesh[];
   stripes: number;
   /**
-   * Where the board hides him: what is on the inner side of neither plane is not drawn. They
-   * are the line of sight over the edge of the board in front of him, and that edge itself,
+   * Where the table hides him: what is on the inner side of neither plane is not drawn. They
+   * are the line of sight over the edge of the table in front of him, and that edge itself,
    * upright.
    */
   cut: THREE.Plane[];
@@ -247,7 +239,7 @@ function pick<T>(from: readonly T[], id: number, salt: number): T {
   return from[Math.abs(Math.imul(id + 1, 2654435761) ^ Math.imul(salt + 7, 40503)) % from.length]!;
 }
 
-/** What a part of a captain is made of: drawn where the board does not hide him, and nowhere else. */
+/** What a part of a captain is made of: drawn where the table does not hide him, and nowhere else. */
 function material(colour: THREE.ColorRepresentation, cut: THREE.Plane[], shine = 0, metallic = shine > 0): THREE.MeshStandardMaterial {
   return new THREE.MeshStandardMaterial({
     color: colour,
@@ -712,99 +704,41 @@ function heightOn(plane: THREE.Plane, x: number, z: number): number {
   return -(normal.x * x + normal.z * z + plane.constant) / normal.y;
 }
 
-/** Whether the board hides this point of a captain. */
+/** Whether the table hides this point of a captain. */
 function hidden(figure: Figure, point: THREE.Vector3): boolean {
   return figure.cut.every((plane) => plane.distanceToPoint(point) < 0);
 }
 
 /**
- * The captains as the player sees them: people standing around a table with a map on it. No
- * table is drawn, no legs and no room: only the map, and the captains at its far side, facing
- * the player, each visible from where the edge of the map hides him upward. They are far larger
- * than anything on the map, as a man is beside a map.
+ * The captains as the player sees them: people standing at a table with a map in it, behind its
+ * far side and its right side, turned toward the player, each visible from where the edge of the
+ * table hides him upward. They are far larger than anything on the map, as a man is beside a map.
  */
 export function buildCaptains(world: World, layer = 0): CaptainsView {
   const half = world.size / 2;
   const group = new THREE.Group();
   const figures = new Map<number, Figure>();
   const target = new THREE.Vector3();
-  /** The corners of the board, as the player looks at it: far to the left and right, near to the left and right. */
-  const farLeft: Point = { x: 0, z: 0 };
-  const farRight: Point = { x: 0, z: 0 };
-  const nearLeft: Point = { x: 0, z: 0 };
-  const nearRight: Point = { x: 0, z: 0 };
+  const spot: Point = { x: 0, z: 0 };
+  /** The near corner of the board, which the captains face. */
+  const near: Point = { x: 0, z: 0 };
   /**
-   * Each side a captain can stand at, from one end to the other: the far side from left to
-   * right, the others from near to far. A place at a share above 0 is toward `to`.
+   * The far side and the right side of the table, each from its far corner out to its other end,
+   * as the board is now.
    */
-  const sides: Record<Side, { from: Point; to: Point }> = {
-    far: { from: farLeft, to: farRight },
-    left: { from: nearLeft, to: farLeft },
-    right: { from: nearRight, to: farRight },
+  const edges: Record<Side, { from: Point; to: Point }> = {
+    far: { from: { x: 0, z: 0 }, to: { x: 0, z: 0 } },
+    right: { from: { x: 0, z: 0 }, to: { x: 0, z: 0 } },
   };
 
-  /** How high the ground or the sea is at a point of the scene, where it is on the map. */
-  function groundAt(x: number, z: number): number | null {
-    const px = x + half;
-    const pz = z + half;
-    if (px < 0 || pz < 0 || px > world.size || pz > world.size) return null;
-    return Math.max(0, surfaceY(world, px, pz));
-  }
-
-  /** Finds the corners of the board as it is now. */
-  function corners(board: Board): void {
-    const { x, z, yaw, reach } = board;
-    const backX = Math.sin(yaw) * reach;
-    const backZ = Math.cos(yaw) * reach;
-    const rightX = Math.cos(yaw) * reach;
-    const rightZ = -Math.sin(yaw) * reach;
-    farLeft.x = x - backX - rightX;
-    farLeft.z = z - backZ - rightZ;
-    farRight.x = x - backX + rightX;
-    farRight.z = z - backZ + rightZ;
-    nearLeft.x = x + backX - rightX;
-    nearLeft.z = z + backZ - rightZ;
-    nearRight.x = x + backX + rightX;
-    nearRight.z = z + backZ + rightZ;
-  }
-
-  /** The height of the highest ground or sea along the sides of the board where the first `count` captains stand. */
-  function highestBehind(count: number): number {
-    let highest = -Infinity;
-    const used = new Set(PLACES.slice(0, count).map((place) => place.side));
-    for (const side of used) {
-      const { from: a, to: b } = sides[side];
-      for (let n = 0; n <= SIDE_LOOKS; n++) {
-        const height = groundAt(a.x + ((b.x - a.x) * n) / SIDE_LOOKS, a.z + ((b.z - a.z) * n) / SIDE_LOOKS);
-        if (height !== null) highest = Math.max(highest, height);
-      }
-    }
-    return highest;
-  }
-
-  /**
-   * The lowest the edge of the board is, along its side from `a` to `b`, in front of a captain:
-   * around the point a share `at` of the way along it, for `span` tiles to either side, so far
-   * as the side goes. Where that is all off the map, the height of the middle of the board.
-   */
-  function lowestNear(a: Point, b: Point, at: number, span: number, board: Board): number {
-    const length = Math.hypot(b.x - a.x, b.z - a.z) || 1;
-    const start = Math.max(0, at - span / length);
-    const end = Math.min(1, at + span / length);
-    let lowest = Infinity;
-    for (let n = 0; n <= FRONT_LOOKS; n++) {
-      const share = start + ((end - start) * n) / FRONT_LOOKS;
-      const height = groundAt(a.x + (b.x - a.x) * share, a.z + (b.z - a.z) * share);
-      if (height !== null) lowest = Math.min(lowest, height);
-    }
-    return Number.isFinite(lowest) ? lowest : board.y;
-  }
-
-  /** How far along the side from `a` to `b` a point is, as a share of the side. */
-  function shareAlong(a: Point, b: Point, x: number, z: number): number {
-    const dx = b.x - a.x;
-    const dz = b.z - a.z;
-    return ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1);
+  /** Finds the near corner of the board and the far and right sides of the table as they are now. */
+  function lay(board: Board): void {
+    const edge = 1 + TABLE.margin;
+    onBoardAt(board, 1, -1, near);
+    onBoardAt(board, -edge, edge, edges.far.from);
+    onBoardAt(board, -edge, -TABLE.reach, edges.far.to);
+    onBoardAt(board, -edge, edge, edges.right.from);
+    onBoardAt(board, TABLE.reach, edge, edges.right.to);
   }
 
   return {
@@ -815,9 +749,7 @@ export function buildCaptains(world: World, layer = 0): CaptainsView {
       // Everything about a captain is in keeping with the board he stands at.
       const scale = board.reach / FULL_REACH;
       const tall = HEIGHT * scale;
-      corners(board);
-      const highest = highestBehind(looks.length);
-      const level = Math.min(board.y + MOST_RISE * board.reach, Math.max(board.y, highest));
+      lay(board);
       looks.forEach((look, index) => {
         shown.add(look.id);
         let figure = figures.get(look.id);
@@ -832,52 +764,40 @@ export function buildCaptains(world: World, layer = 0): CaptainsView {
         const t = figure.clock;
         const { root, cut } = figure;
 
-        // His place at the table: across it from the player, behind the board. The board stays
-        // where it is in the picture, and so does he: the map moves under both.
+        // His place at the table: behind one of its far sides. The board and the table stay
+        // where they are in the picture, and so does his place at them: the map moves under all.
         const place = PLACES[index % PLACES.length]!;
-        const { from, to } = sides[place.side];
-        const middleX = (from.x + to.x) / 2;
-        const middleZ = (from.z + to.z) / 2;
-        // Out of the board through his side, as far behind it as his row stands.
-        const gap = place.side === 'far' ? TABLE_GAP : SIDE_GAP;
-        const back = ((gap + Math.floor(index / PLACES.length) * SECOND_ROW) * scale) / board.reach;
-        root.position.x = middleX + ((to.x - from.x) * place.at) / 2 + (middleX - board.x) * back;
-        root.position.z = middleZ + ((to.z - from.z) * place.at) / 2 + (middleZ - board.z) * back;
-        // He faces across the board and toward the player: toward the middle of its near side.
+        const station = stationOf(place, Math.floor(index / PLACES.length));
+        onBoardAt(board, station.z, station.x, spot);
+        root.position.x = spot.x;
+        root.position.z = spot.z;
+        // He faces across the table and toward the player: toward the near corner of the board.
         // The one who is picked stands a little taller.
-        const towardX = (nearLeft.x + nearRight.x) / 2;
-        const towardZ = (nearLeft.z + nearRight.z) / 2;
-        const facing = Math.atan2(towardX - root.position.x, towardZ - root.position.z);
+        const facing = Math.atan2(near.x - root.position.x, near.z - root.position.z);
         root.rotation.y = facing;
         const size = tall * (look.picked ? 1.05 : 1);
         const was = figure.placed ? root.scale.x / Math.max(1e-6, figure.size) : 1;
         figure.size = tall;
         root.scale.setScalar(figure.placed ? tall * (was + ((look.picked ? 1.05 : 1) - was) * ease) : size);
 
-        // Where the board hides him: below the line of the edge in front of him, as low as it
-        // goes there.
+        // Where the table hides him: below the line of its edge in front of him.
         const [first, second] = cut as [THREE.Plane, THREE.Plane];
-        const at = shareAlong(from, to, root.position.x, root.position.z);
-        sightOver(first, from, to, lowestNear(from, to, at, IN_FRONT * root.scale.y, board), eye);
+        const { from, to } = edges[place.side];
+        sightOver(first, from, to, board.table, eye);
         wallAlong(second, from, to, board, OVER_EDGE * root.scale.y);
-        // He stands with his hips at the level of the board, unless his feet would show below
-        // that line: then lower, so that they do not. The line is lowest at one of the corners
-        // of where his boots stand.
-        let line = Infinity;
-        for (const ahead of [TOES, -HEELS]) {
-          for (const aside of [BOOTS_OUT, -BOOTS_OUT]) {
-            const x = root.position.x + (Math.sin(facing) * ahead + Math.cos(facing) * aside) * root.scale.y;
-            const z = root.position.z + (Math.cos(facing) * ahead - Math.sin(facing) * aside) * root.scale.y;
-            line = Math.min(line, heightOn(first, x, z));
-          }
-        }
-        root.position.y = Math.min(level, line + (FEET - FEET_CLEAR) * root.scale.y);
+        // He stands with the buckle of his belt on that line.
+        const buckle = heightOn(
+          first,
+          root.position.x + Math.sin(facing) * WAIST.ahead * root.scale.y,
+          root.position.z + Math.cos(facing) * WAIST.ahead * root.scale.y,
+        );
+        root.position.y = buckle - WAIST.up * root.scale.y;
         const standing = root.position.y;
 
         // Where he looks: down at the map, at his army; or up from it at the player, while he
         // waits for an order that is on its way.
         if (look.waiting) target.copy(eye);
-        else target.set(look.army.x - half, level, look.army.y - half);
+        else target.set(look.army.x - half, board.y, look.army.y - half);
         const dx = target.x - root.position.x;
         const dy = target.y - standing - 0.46 * tall;
         const dz = target.z - root.position.z;
@@ -976,7 +896,7 @@ export function buildCaptains(world: World, layer = 0): CaptainsView {
       const layers = raycaster.layers.mask;
       raycaster.layers.set(layer);
       for (const figure of figures.values()) {
-        // What the board hides cannot be touched either, nor what is not drawn just now.
+        // What the table hides cannot be touched either, nor what is not drawn just now.
         const met = raycaster
           .intersectObject(figure.root, true)
           .find((one) => !hidden(figure, one.point) && one.object.parent?.visible !== false && one.object.visible);

@@ -58,6 +58,15 @@ const DARK = '#14191d';
 const PALE = '#fff1a8';
 const FREE = '#e8ecef';
 const ALARM = '#ff5a3c';
+/** With the keyboard on the map, an arrow moves the view this share of the island's side. */
+const KEY_STEP = 1 / 8;
+/** Which way each arrow moves the view on the map, north up. */
+const KEY_WAYS: Readonly<Record<string, MapPoint>> = {
+  ArrowUp: { x: 0, y: -1 },
+  ArrowDown: { x: 0, y: 1 },
+  ArrowLeft: { x: -1, y: 0 },
+  ArrowRight: { x: 1, y: 0 },
+};
 
 interface Ping extends MapPoint {
   colour: string;
@@ -67,12 +76,21 @@ interface Ping extends MapPoint {
 /**
  * The small map: the whole island seen from straight above, north up, with every settlement
  * in its holder's colour, every army, and the part that is in the window outlined. A press
- * or a drag on it brings the view to that spot; `jump` is told where.
+ * or a drag on it brings the view to that spot; `jump` is told where. The keyboard can reach
+ * it too: there the arrows move the view an eighth of the island at a time, from the spot
+ * `heading` says the view is looking at or on its way to.
  */
-export function createMinimap(container: HTMLElement, size: number, jump: (x: number, y: number) => void): Minimap {
+export function createMinimap(
+  container: HTMLElement,
+  size: number,
+  jump: (x: number, y: number) => void,
+  heading: () => MapPoint,
+): Minimap {
   const canvas = document.createElement('canvas');
-  canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', 'Map of the island');
+  canvas.tabIndex = 0;
+  canvas.setAttribute('role', 'application');
+  canvas.setAttribute('aria-roledescription', 'map');
+  canvas.setAttribute('aria-label', 'Map of the island. The arrow keys move the view across it.');
   container.replaceChildren(canvas);
   const pen = canvas.getContext('2d')!;
   // The land, a pixel to the tile. It is painted when it changes, and only stretched each frame.
@@ -108,6 +126,24 @@ export function createMinimap(container: HTMLElement, size: number, jump: (x: nu
   canvas.addEventListener('pointerup', release);
   canvas.addEventListener('pointercancel', release);
   canvas.addEventListener('contextmenu', (event) => event.preventDefault());
+  // A press does not give the map the keyboard: after one the arrows go on sliding the view.
+  canvas.addEventListener('mousedown', (event) => event.preventDefault());
+  canvas.addEventListener('keydown', (event) => {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const way = KEY_WAYS[event.key];
+    if (!way) return;
+    // The arrow is the map's: the game does not slide the view with it as well.
+    event.preventDefault();
+    // A held arrow moves the view once, not as fast as the key repeats.
+    if (event.repeat) return;
+    const from = heading();
+    const step = size * KEY_STEP;
+    jump(
+      Math.max(0, Math.min(size, from.x + way.x * step)),
+      Math.max(0, Math.min(size, from.y + way.y * step)),
+    );
+    drawnAt = -Infinity;
+  });
 
   return {
     land(paint) {

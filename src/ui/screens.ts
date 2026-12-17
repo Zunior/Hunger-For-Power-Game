@@ -101,6 +101,7 @@ export function frontScreen(shell: Shell, said = ''): MenuScreen {
   return {
     title: 'Hunger for Power',
     front: true,
+    dye: 'gules',
     items: [
       ...note(said),
       ...(latest
@@ -158,6 +159,7 @@ export function pauseScreen(shell: Shell, playing: Playing): MenuScreen {
   const saved = shell.saves.list().length > 0;
   return {
     title: 'Paused',
+    dye: 'vert',
     about: `${gameName(playing)} · ${dateInWords(playing.tick())}`,
     back: playing.resume,
     items: [
@@ -377,11 +379,6 @@ export function saveScreen(shell: Shell, playing: Playing, back: () => void, sai
   };
 }
 
-const ON_OFF = [
-  { label: 'On', value: 'on' },
-  { label: 'Off', value: 'off' },
-] as const;
-
 /** What the player sets for himself. Every choice holds at once, and is kept on the device. */
 export function settingsScreen(shell: Shell, back: () => void): MenuScreen {
   const settings = shell.settings();
@@ -414,13 +411,6 @@ export function settingsScreen(shell: Shell, back: () => void): MenuScreen {
         ],
         value: settings.falling ? 'on' : 'off',
         pick: (value) => change({ falling: value === 'on' }),
-      },
-      {
-        kind: 'choice',
-        label: 'Edge scrolling',
-        options: ON_OFF,
-        value: settings.edge ? 'on' : 'off',
-        pick: (value) => change({ edge: value === 'on' }),
       },
       {
         kind: 'choice',

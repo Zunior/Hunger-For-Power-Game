@@ -9,7 +9,7 @@ import {
 } from '../sim/world/world';
 import { RELIEF_TILES, reliefPicture, ripplePicture, withGrain } from './ground';
 import { SNOW, snowCover, type SeasonLook } from './seasons';
-import type { Board } from './camera';
+import { onBoardAt, type Board } from './camera';
 import { cutsFromOrigin, heightToY, scramble, surfaceY } from './space';
 
 /** How far the block of earth continues under the deepest possible seabed. */
@@ -475,11 +475,12 @@ function crossings(ax: number, ay: number, bx: number, by: number): number[] {
 }
 
 /**
- * The faces where the board cuts the island off on its near side: earth from the surface down
- * to the underside of the block, and the sea from the waterline down to its bed, as at the edge
- * of the map. They are laid anew whenever the board moves. Where the board's side runs along
- * the edge of the map, the map's own cut faces are there already. The other three sides are
- * seen from inside the board, where their cut is behind the land.
+ * The faces where the board cuts the island off on its two near sides, which meet at its near
+ * corner: earth from the surface down to the underside of the block, and the sea from the
+ * waterline down to its bed, as at the edge of the map. They are laid anew whenever the board
+ * moves. Where the board's side runs along the edge of the map, the map's own cut faces are
+ * there already. The other two sides are seen from inside the board, where their cut is behind
+ * the land. The table round the board hides what of them is lower than its top.
  */
 function buildBoardCut(world: World, waterSides: THREE.Material): { group: THREE.Group; update(board: Board): void } {
   const { size } = world;
@@ -619,13 +620,13 @@ function buildBoardCut(world: World, waterSides: THREE.Material): { group: THREE
       laid = key;
       earthAt = 0;
       waterAt = 0;
-      const { x, z, yaw, reach } = board;
-      // The middle of the near side, toward the eye, and the way along it to the right.
-      const nearX = x + Math.sin(yaw) * reach;
-      const nearZ = z + Math.cos(yaw) * reach;
-      const alongX = Math.cos(yaw) * reach;
-      const alongZ = -Math.sin(yaw) * reach;
-      side(nearX - alongX, nearZ - alongZ, nearX + alongX, nearZ + alongZ);
+      // The board is seen corner on: the sides from its left corner to its near corner and from
+      // there to its right corner face the eye.
+      const left = onBoardAt(board, -1, -1);
+      const near = onBoardAt(board, 1, -1);
+      const right = onBoardAt(board, 1, 1);
+      side(left.x, left.z, near.x, near.z);
+      side(near.x, near.z, right.x, right.z);
       earthGeometry.setDrawRange(0, earthAt / 3);
       waterGeometry.setDrawRange(0, waterAt / 3);
       earthPosition.needsUpdate = earthColour.needsUpdate = waterPosition.needsUpdate = true;

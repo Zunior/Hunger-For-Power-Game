@@ -63,6 +63,8 @@ export interface MenuScreen {
   backLabel?: string;
   /** The screen that stands before any game: there is no island behind it. */
   front?: boolean;
+  /** The dye of the banner the screen hangs on, where it is not the azure of most screens. */
+  dye?: 'gules' | 'vert';
 }
 
 export interface Menu {
@@ -130,6 +132,7 @@ export function createMenu(root: HTMLElement): Menu {
 
   function build(screen: MenuScreen): HTMLElement {
     const next = make('div', 'menu-card');
+    if (screen.dye) next.classList.add(`is-${screen.dye}`);
     next.setAttribute('role', 'dialog');
     next.setAttribute('aria-label', screen.title);
     next.append(make('h1', 'menu-title', screen.title));
@@ -257,10 +260,13 @@ export function createMenu(root: HTMLElement): Menu {
 
   return {
     show(screen) {
-      // A screen shown again after a choice keeps the focus where it was.
-      const held = shown?.title === screen.title ? (document.activeElement as HTMLElement | null)?.dataset?.key : null;
+      // A screen shown again after a choice keeps the focus where it was, and its banner hangs
+      // still: only a screen that comes in swings.
+      const again = shown?.title === screen.title;
+      const held = again ? (document.activeElement as HTMLElement | null)?.dataset?.key : null;
       shown = screen;
       card = build(screen);
+      card.classList.toggle('is-again', again);
       root.classList.toggle('is-front', screen.front === true);
       root.replaceChildren(card);
       root.hidden = false;

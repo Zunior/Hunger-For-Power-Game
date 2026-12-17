@@ -14,6 +14,8 @@ export const ARROW_LASTS = 500;
 export const ARROW_FALL = 14;
 /** The last part of its time, over which it fades instead of going out at a stroke. */
 const FADING = 0.25;
+/** With reduced motion it does not come down: it stands with its point on the spot and fades. */
+const STILL = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : null;
 
 /**
  * How it stands when it has been there for `age` milliseconds: its point `above` the spot, in
@@ -80,7 +82,8 @@ export function createArrow(
     // A spot that has slid out of the picture may slide back in before the time is up.
     holder.hidden = !at.visible;
     if (!at.visible) return;
-    holder.style.transform = `translate(${at.x.toFixed(1)}px, ${(at.y - stands.above).toFixed(1)}px)`;
+    const above = STILL?.matches ? 0 : stands.above;
+    holder.style.transform = `translate(${at.x.toFixed(1)}px, ${(at.y - above).toFixed(1)}px)`;
     holder.style.opacity = stands.seen.toFixed(2);
   }
 

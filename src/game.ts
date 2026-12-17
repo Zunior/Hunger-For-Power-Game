@@ -35,6 +35,7 @@ import { createLabels, type LabelItem } from './ui/labels';
 import { createMinimap } from './ui/minimap';
 import { ATTACK, MOVE, attackMenu, battleMenu, craftOf, orderMenu, standingOf } from './ui/orderMenu';
 import { createMeter, type PowerPart } from './ui/power';
+import { makeReadoutPressable } from './ui/readout';
 import { createRoster, type RosterEntry } from './ui/roster';
 import { newGameScreen, pauseScreen, type News, type Playing, type Shell } from './ui/screens';
 import { createWheel } from './ui/wheel';
@@ -61,13 +62,13 @@ const bar = createBar(document.querySelector<HTMLElement>('#bar')!, {
   pause: () => togglePause(),
   faster: () => nextSpeed(),
 });
-/** How far under the bar the captains' plates keep, in CSS pixels. */
-const UNDER_BAR = 6;
-const roster = createRoster(
-  document.querySelector<HTMLElement>('#captains')!,
-  (id) => pickCaptain(id),
-  () => bar.bottom() + UNDER_BAR,
-);
+/**
+ * The name plates of the captains, at the left edge of the window under the bar, over the
+ * readout. When they come to take another width, the picture is fitted anew, for the captains
+ * at the map keep right of them.
+ */
+const plates = document.querySelector<HTMLElement>('#captains')!;
+const roster = createRoster(plates, (id) => pickCaptain(id), status, () => view.resize());
 const meter = createMeter(bar.strip);
 const ending = createEnding(document.querySelector<HTMLElement>('#ending')!);
 /** How many pictures are drawn each second, for whoever has asked to see it. */
@@ -109,9 +110,11 @@ let fps = 0;
 
 /**
  * How far from the ground the game opens, looking at the player's army, and how close the view
- * comes in on an army when its captain is pressed.
+ * comes in on an army when its captain is pressed (since 2026-12-12, when the board came to be
+ * drawn half as wide again and the eye a quarter nearer to it, 33, so that it holds about as much
+ * of the map as before; before, 45).
  */
-const OPENING_DISTANCE = 45;
+const OPENING_DISTANCE = 33;
 /** A click this many tiles from an army still counts as a click on it. */
 const ARMY_REACH = 1;
 /** How close to a settlement's centre a tile must be to count as part of it in the readout. */
@@ -131,16 +134,23 @@ const ERRANDS: Record<OrderKind, string> = {
 };
 
 /**
- * How much room a captain's name plate takes over his head, in CSS pixels: the picture leaves
- * that much under the bar above the captains, so that their plates do not hide their faces.
+ * How far under the bar the captains' crowns keep, in CSS pixels (since 2026-12-12, at the
+ * player's word, when their name plates went to the left edge of the window; before, 54 more,
+ * for the plates over their heads).
  */
-const PLATE_ROOM = 54;
+const UNDER_BAR = 6;
+/** How far right of their name plates the captains keep, in CSS pixels. */
+const BESIDE_PLATES = 8;
 const view = createView(canvas, state, () => ({
   bar: bar.bottom(),
-  plates: bar.bottom() + UNDER_BAR + PLATE_ROOM,
+  plates: bar.bottom() + UNDER_BAR,
+  side: plates.getBoundingClientRect().right + BESIDE_PLATES,
 }));
-const minimap = createMinimap(document.querySelector<HTMLElement>('#minimap')!, state.world.size, (x, y) =>
-  view.glideTo(x, y),
+const minimap = createMinimap(
+  document.querySelector<HTMLElement>('#minimap')!,
+  state.world.size,
+  (x, y) => view.glideTo(x, y),
+  () => view.pose(),
 );
 /** How many days pass between one time the game keeps itself and the next. */
 const AUTOSAVE_DAYS = 5;
@@ -574,7 +584,13 @@ function showStatus(): void {
     const settlement = settlementAt(selected, SETTLEMENT_REACH);
     if (settlement) lines.push(...describeSettlement(settlement));
   }
-  status.textContent = lines.join('\n');
+  // A line that has to break breaks after a dot: what stands between two dots stays together.
+  const whole = (line: string): string =>
+    line
+      .split(' · ')
+      .map((part) => part.replace(/ /g, ' '))
+      .join(' · ');
+  status.textContent = lines.map(whole).join('\n');
 }
 
 function showLabels(): void {
@@ -729,7 +745,6 @@ function closeMenu(): void {
 function applySettings(now: Settings): void {
   view.setSharp(now.sharp);
   view.setFalling(now.falling);
-  input.setEdge(now.edge);
   rate.hidden = !now.fps;
 }
 
@@ -879,7 +894,6 @@ function frame(now: number): void {
     drawn = true;
     showGame();
   }
-  roster.place((id) => view.captainPlate(id), dtSeconds);
   showLabels();
   showBattle();
   showPower();
@@ -914,8 +928,8 @@ for (const report of state.reports) {
   const notice = noticeOf(state, report);
   if (notice !== null) news.push({ text: notice.text, tick: report.tick, at: notice.at });
 }
-// On a low screen the readout is one line until it is pressed.
-status.addEventListener('click', () => status.classList.toggle('is-open'));
+// On a low screen the readout is one line until it is pressed, with the pointer or the keyboard.
+makeReadoutPressable(status);
 // Whatever becomes of the page, the game as it stands is kept: a phone may close an app that
 // is out of sight without a word.
 document.addEventListener('visibilitychange', () => {

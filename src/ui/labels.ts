@@ -92,7 +92,8 @@ export function createLabels(container: HTMLElement): Labels {
           box.classList.toggle('is-owned', item.owner !== null);
           box.style.setProperty('--owner', item.owner ?? 'transparent');
         }
-        box.style.transform = `translate(${Math.round(item.x)}px, ${Math.round(item.y)}px) translate(-50%, -100%)`;
+        // Tilted last, about its own middle: a tilt before the move would carry it off its spot.
+        box.style.transform = `translate(${Math.round(item.x)}px, ${Math.round(item.y)}px) translate(-50%, -100%) rotate(var(--sign-tilt))`;
       });
     },
   };

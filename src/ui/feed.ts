@@ -37,11 +37,15 @@ const FADE_MS = 600;
  * `look` is then called with the spot.
  */
 export function createFeed(container: HTMLElement, look: (at: { x: number; y: number }) => void): Feed {
+  // Each notice hangs askew the other way from the one before it, and keeps that while it stays.
+  let other = false;
   return {
     push(notice) {
       const at = notice.at;
       const item = document.createElement(at ? 'button' : 'div');
       item.className = 'feed-item';
+      item.classList.toggle('is-other', other);
+      other = !other;
       item.textContent = notice.text;
       item.classList.toggle('is-alarm', notice.alarm);
       if (notice.colour !== null) item.style.setProperty('--edge', notice.colour);

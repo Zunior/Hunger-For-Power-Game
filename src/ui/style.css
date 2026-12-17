@@ -16,13 +16,180 @@ body {
 }
 
 /*
- * How high the bar along the upper edge of the window is, how much the captains' name plates
- * take while they wait under it, and how wide the small map is.
+ * The two faces the overlay is written in. They ship with the game, for the Android app has to
+ * work without a network: Pirata One, a blackletter like painted sign lettering, for titles and
+ * names, and Alegreya Sans for everything that is read. Both are under the SIL Open Font
+ * License, whose text lies beside their files; only the Latin and Latin Extended letters.
+ */
+@font-face {
+  font-family: 'Pirata One';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./fonts/pirata-one/pirata-one-400-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Pirata One';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./fonts/pirata-one/pirata-one-400-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./fonts/alegreya-sans/alegreya-sans-400-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./fonts/alegreya-sans/alegreya-sans-400-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(./fonts/alegreya-sans/alegreya-sans-500-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url(./fonts/alegreya-sans/alegreya-sans-500-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(./fonts/alegreya-sans/alegreya-sans-700-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Alegreya Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url(./fonts/alegreya-sans/alegreya-sans-700-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/*
+ * The overlay's look, "Painted banners": panels of hand-painted cloth, the big ones hanging from
+ * wooden poles with gold knobs, wooden signs, and gold for what can be acted on. MASTER.md at the
+ * root of the project says what each value is for and why.
+ *
+ * How high the bar along the upper edge of the window is, how wide the captains' name plates
+ * along its left edge are, and how wide the small map is.
  */
 :root {
   --bar: 36px;
-  --roster: 54px;
+  --plate: 122px;
   --map: clamp(96px, 22vmin, 168px);
+
+  /* Colours. Cloth and ink carry the reading; gold marks what can be acted on. */
+  --cloth: #f3e8cf;
+  --cloth-shade: #e6d6b4;
+  --ink: #2a231e;
+  --ink-soft: #5a4a3c;
+  --on-dye: #f3e8cf;
+  --on-dye-soft: #ffd98a;
+  --gilt: #d6a23a;
+  --gilt-light: #f3d27a;
+  --gilt-deep: #a87818;
+  --gules: #a4302a;
+  --azure: #2b4d8a;
+  --vert: #3c6a3a;
+  --sable: #2a231e;
+  --player: #b7352d;
+  --wood: #6b4526;
+  --wood-light: #8a5c36;
+  --wood-dark: #4f3119;
+  --wall: #cfcdc7;
+  --posture-0: #3c6a3a;
+  --posture-1: #7f5a0e;
+  --posture-2: #a4302a;
+  --morale: #6fa8e8;
+  --food: #e0473c;
+  --track: #2a231e;
+  --dim: rgb(42 35 30 / 0.16);
+  --shroud: rgb(42 35 30 / 0.55);
+
+  /* Type. */
+  --face-title: 'Pirata One', 'Alegreya Sans', Georgia, serif;
+  --face-text: 'Alegreya Sans', 'Segoe UI', Roboto, system-ui, sans-serif;
+  --size-2xs: 11px;
+  --size-xs: 11.5px;
+  --size-sm: 12.5px;
+  --size-md: 14px;
+  --size-lg: 16px;
+  --title-sm: 19px;
+  --title-md: 26px;
+  --title-lg: 36px;
+  --title-xl: 52px;
+  --line-text: 1.35;
+  --line-title: 1.05;
+
+  /* Space, and the shape of cloth and wood. */
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 6px;
+  --space-4: 8px;
+  --space-5: 12px;
+  --space-6: 16px;
+  --space-7: 24px;
+  --pole: 9px;
+  --knob: 13px;
+  --tail: 14px;
+  --fray: 16px;
+  --radius-sign: 2px;
+  --hang: drop-shadow(0 3px 3px rgb(40 25 10 / 0.38));
+  --hang-deep: drop-shadow(0 8px 10px rgb(40 25 10 / 0.42));
+  --sign-shadow: 0 2px 2px rgb(0 0 0 / 0.45);
+  --tilt-1: 0.6deg;
+  --tilt-2: 1.2deg;
+  --tilt-3: 2.5deg;
+
+  /* Motion. */
+  --swing-time: 480ms;
+  --follow: 60ms;
+  --follow-from: 140ms;
+  --follow-time: 360ms;
+  --slide-time: 260ms;
+  --slide-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --lift-time: 140ms;
+  --press-time: 80ms;
+  --fade-time: 160ms;
+  --share-time: 0.6s;
+}
+
+/*
+ * The dye of a piece of cloth is a colour the browser knows as one, so that it can fade from
+ * one to another (the wheel's orders do). Every piece sets its own; none is left at this start.
+ */
+@property --dye {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
 }
 
 /* Under a finger the buttons of the bar are as large as a finger wants them. */
@@ -30,6 +197,220 @@ body {
   :root {
     --bar: 48px;
   }
+}
+
+/*
+ * Cloth. A piece of cloth carries its dye and brush strokes on ::before, frayed at the edges by a
+ * mask, so that the piece's own box keeps its writing, its focus ring and its shadow uncut. A
+ * piece names its dye in --dye, and a band across it in --band, --band-at and --band-size; every
+ * piece sets its own, so that a banner's dye does not reach the pieces on it. Firefox draws the
+ * edges straight.
+ */
+#power,
+.captain,
+#status,
+.feed-item,
+#battle,
+.battle-mode,
+.wheel-title,
+.wheel-caption,
+.menu-card,
+.menu-button,
+.menu-option,
+.ending-card,
+.veil-banner,
+.models-head,
+.models-about,
+.model-card {
+  --dye: var(--cloth);
+  --band: none;
+  --band-at: 0px;
+  --band-size: 0px;
+  position: relative;
+  isolation: isolate;
+  filter: var(--hang);
+}
+
+:where(
+    #power,
+    .captain,
+    #status,
+    .feed-item,
+    #battle,
+    .battle-mode,
+    .wheel-title,
+    .wheel-caption,
+    .menu-card,
+    .menu-button,
+    .menu-option,
+    .ending-card,
+    .veil-banner,
+    .models-head,
+    .models-about,
+    .model-card
+  )::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    var(--band) 0 var(--band-at) / 100% var(--band-size) no-repeat,
+    url(./art/brush.webp),
+    var(--dye);
+  -webkit-mask-box-image: url(./art/cloth-edge.png) 32 fill / var(--fray) round;
+  mask-border: url(./art/cloth-edge.png) 32 fill / var(--fray) round;
+}
+
+/*
+ * A banner hangs from a pole (its ::after): two gold knobs and a round wooden rod, whose middle
+ * lies over the cloth's frayed upper edge. The cloth ends in a forked tail.
+ */
+.captain::before,
+#battle::before,
+.menu-card::before,
+.ending-card::before,
+.veil-banner::before,
+.models-head::before {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - var(--tail)), 0 100%);
+}
+
+/* A pennant ends in a point, half as deep again as a banner's fork. */
+.battle-mode::before {
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% calc(100% - var(--tail) * 1.5),
+    50% 100%,
+    0 calc(100% - var(--tail) * 1.5)
+  );
+}
+
+.captain::after,
+#battle::after,
+.menu-card::after,
+.ending-card::after,
+.veil-banner::after,
+.models-head::after {
+  --knob-paint: radial-gradient(circle at 35% 35%, var(--gilt-light), var(--gilt-deep) 62%, transparent 68%);
+  content: '';
+  position: absolute;
+  top: calc(var(--space-2) - var(--knob) / 2);
+  left: calc(3px - var(--knob));
+  right: calc(3px - var(--knob));
+  height: var(--knob);
+  background:
+    var(--knob-paint) left / var(--knob) var(--knob) no-repeat,
+    var(--knob-paint) right / var(--knob) var(--knob) no-repeat,
+    linear-gradient(var(--wood-light), var(--wood) 45%, var(--wood-dark)) center / calc(100% - var(--knob)) var(--pole)
+      no-repeat;
+  filter: drop-shadow(var(--sign-shadow));
+  pointer-events: none;
+}
+
+/*
+ * A piece that hangs swings once when it comes: it drops from its pole and swings to rest. With
+ * reduced motion it only fades in (at the end of this file).
+ */
+@keyframes banner-swing {
+  from {
+    opacity: 0;
+    transform: translateY(-26px) rotate(-4deg);
+  }
+
+  50% {
+    opacity: 1;
+    transform: translateY(0) rotate(2deg);
+  }
+
+  78% {
+    transform: translateY(0) rotate(-0.8deg);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+@keyframes banner-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A pennant under a banner swings in a little after it, and less. */
+@keyframes pennant-swing {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) rotate(-3deg);
+  }
+
+  60% {
+    opacity: 1;
+    transform: translateY(0) rotate(1.5deg);
+  }
+
+  to {
+    transform: none;
+  }
+}
+
+/* A notice slides in from beyond the right edge of the window. */
+@keyframes notice-slide {
+  from {
+    transform: translateX(calc(100% + var(--space-6) + env(safe-area-inset-right, 0px)));
+  }
+}
+
+/*
+ * What can be pressed: with a mouse it lifts under the pointer, a press pushes it back, and the
+ * keyboard's focus is a gold ring edged in ink, which reads on cloth, dye and wood alike.
+ */
+.bar-button,
+.captain,
+.battle-mode,
+.wheel-centre,
+.menu-button,
+.menu-option {
+  transition: translate var(--lift-time) ease-out;
+}
+
+@media (hover: hover) {
+  .bar-button:hover,
+  .captain:hover,
+  button.feed-item:hover,
+  .battle-mode:hover,
+  .wheel-centre:hover,
+  .menu-button:not(:disabled):hover,
+  .menu-option:hover {
+    translate: 0 calc(var(--space-1) * -1);
+  }
+}
+
+.bar-button:active,
+.captain:active,
+button.feed-item:active,
+.battle-mode:active,
+.wheel-centre:active,
+.menu-button:not(:disabled):active,
+.menu-option:active {
+  translate: none;
+  transition-duration: var(--press-time);
+}
+
+.bar-button:focus-visible,
+.captain:focus-visible,
+button.feed-item:focus-visible,
+.battle-mode:focus-visible,
+.wheel-item:focus-visible,
+.wheel-centre:focus-visible,
+.menu-button:focus-visible,
+.menu-option:focus-visible,
+.menu-field:focus-visible,
+#minimap canvas:focus-visible,
+#status:focus-visible {
+  outline: 2px solid var(--gilt-light);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--ink);
 }
 
 /*
@@ -44,10 +425,10 @@ body {
   right: max(8px, env(safe-area-inset-right));
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-3);
   height: var(--bar);
-  color: #f1f3f4;
-  font: 12px/1.25 system-ui, sans-serif;
+  color: var(--on-dye);
+  font: 400 var(--size-sm) / 1.25 var(--face-text);
   pointer-events: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
@@ -63,13 +444,12 @@ body {
   height: var(--bar);
   margin: 0;
   padding: 0;
-  border: 1.5px solid rgba(255, 255, 255, 0.18);
-  border-radius: 8px;
-  background: rgba(20, 26, 30, 0.86);
-  color: inherit;
-  font: inherit;
-  font-size: 13px;
-  font-weight: 650;
+  border: 0;
+  border-radius: var(--radius-sign);
+  background: url(./art/wood.webp), var(--wood);
+  box-shadow: var(--sign-shadow);
+  color: var(--on-dye);
+  font: 700 var(--size-md) / 1 var(--face-text);
   font-variant-numeric: tabular-nums;
   cursor: pointer;
   pointer-events: auto;
@@ -86,16 +466,14 @@ body {
   stroke-linejoin: round;
 }
 
-.bar-button:hover,
-.bar-button:focus-visible {
-  border-color: rgba(255, 255, 255, 0.55);
-  outline: none;
+.bar-button:active {
+  background: url(./art/wood.webp), var(--wood-dark);
 }
 
-/* The game is paused: the button that sets it going again is lit. */
+/* The game is paused: the button that sets it going again is gilt. */
 .bar-pause.is-on {
-  border-color: #e0b84c;
-  color: #e0b84c;
+  background: url(./art/brush.webp), var(--gilt);
+  color: var(--ink);
 }
 
 .bar-date {
@@ -106,23 +484,24 @@ body {
   box-sizing: border-box;
   min-width: 0;
   height: var(--bar);
-  padding: 0 10px;
+  padding: 0 var(--space-5);
   overflow: hidden;
-  border-radius: 8px;
-  background: rgba(20, 26, 30, 0.72);
+  border-radius: var(--radius-sign);
+  background: url(./art/wood.webp), var(--wood);
+  box-shadow: var(--sign-shadow);
   white-space: nowrap;
 }
 
 .bar-day {
   overflow: hidden;
-  font-weight: 650;
+  font-weight: 700;
   text-overflow: ellipsis;
 }
 
 .bar-note {
   overflow: hidden;
-  color: #fff1a8;
-  font-size: 11px;
+  color: var(--on-dye-soft);
+  font-size: var(--size-2xs);
   text-overflow: ellipsis;
 }
 
@@ -131,18 +510,20 @@ body {
 }
 
 /*
- * The balance of power: a strip in the bar, a part for every leader in his colour. The
- * player's part grows from the left; the mark is how far it has to reach to win.
+ * The balance of power: a strip of cloth in the bar, with a part painted in every leader's colour.
+ * The player's part grows from the left; the wooden peg is how far it has to reach to win. The
+ * cloth reaches a little past the parts on every side, so the peg stands where the parts say.
  */
 #power {
-  position: relative;
   flex: 1 1 48px;
   display: flex;
   min-width: 48px;
-  height: 18px;
-  border-radius: 5px;
-  background: rgba(20, 26, 30, 0.72);
-  box-shadow: 0 0 0 1px rgba(20, 26, 30, 0.72);
+  height: 14px;
+  margin: 0 var(--space-3);
+}
+
+#power::before {
+  inset: calc(var(--space-2) * -1) calc(var(--space-3) * -1);
 }
 
 /* A part says whose it is and how much, where it has the room. */
@@ -151,58 +532,81 @@ body {
   min-width: 0;
   height: 100%;
   overflow: hidden;
-  color: #ffffff;
-  font-size: 10.5px;
-  font-weight: 650;
-  line-height: 18px;
+  background-image: url(./art/brush.webp);
+  color: var(--on-dye);
+  font: 700 var(--size-2xs) / 14px var(--face-text);
   text-align: center;
-  text-shadow: 0 0 2px rgba(0, 0, 0, 0.7);
   white-space: nowrap;
-  transition: flex-grow 0.6s;
+  transition: flex-grow var(--share-time);
 }
 
 /* On a light colour the writing is dark. */
 .power-part.is-light {
-  color: #14191d;
-  text-shadow: none;
+  color: var(--ink);
 }
 
-.power-part:first-child {
-  border-radius: 5px 0 0 5px;
-}
-
-.power-part:nth-last-child(2) {
-  border-radius: 0 5px 5px 0;
-}
-
+/* The part that is nobody's is the bare cloth. */
 .power-free {
-  background: rgba(232, 236, 239, 0.34);
+  background-image: none;
+  color: var(--ink);
 }
 
 .power-goal {
   position: absolute;
-  top: -3px;
-  width: 2px;
-  height: calc(100% + 6px);
-  margin-left: -1px;
-  border-radius: 1px;
-  background: #fff1a8;
-  box-shadow: 0 0 0 1px rgba(20, 26, 30, 0.8);
+  top: -9px;
+  bottom: -5px;
+  width: 3px;
+  margin-left: -1.5px;
+  background: var(--wood);
+  box-shadow: var(--sign-shadow);
 }
 
-/* The readout: the army that takes the orders, and whatever was last looked at. */
-#status {
+.power-goal::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--space-2) * -1);
+  left: 50%;
+  width: var(--space-4);
+  height: var(--space-4);
+  margin-left: calc(var(--space-4) / -2);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, var(--gilt-light), var(--gilt-deep));
+}
+
+/*
+ * Along the left edge of the window, from under the bar down to the small map: the name plates
+ * of the captains at the top, and the readout at the bottom (since 2026-12-12, at the player's
+ * word, so that the captains at the map can stand up to the bar; before, a plate floated over
+ * its captain's head, and the readout was under the bar). The captains keep right of the plates.
+ */
+#side {
   position: fixed;
-  top: calc(max(4px, env(safe-area-inset-top)) + var(--bar) + var(--roster) + 14px);
+  top: calc(max(4px, env(safe-area-inset-top)) + var(--bar) + 6px);
+  bottom: calc(max(8px, env(safe-area-inset-bottom)) + var(--map) + 8px);
   left: max(12px, env(safe-area-inset-left));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/*
+ * The readout: the army that takes the orders, and whatever was last looked at, written in ink
+ * on undyed cloth. It hangs straight: only signs, notices and banners are askew.
+ */
+#status {
   box-sizing: border-box;
-  max-width: min(46vw, 560px);
-  padding: 6px 10px;
-  border-radius: 8px;
-  background: rgba(20, 26, 30, 0.72);
-  color: #e8ecef;
-  font: 13px/1.4 system-ui, sans-serif;
+  max-width: max(var(--plate), min(30vw, 360px));
+  padding: var(--space-3) var(--space-5);
+  color: var(--ink);
+  font: 400 var(--size-md) / var(--line-text) var(--face-text);
   white-space: pre-line;
+  /* The script keeps what stands between two dots together; one too long for a line breaks. */
+  overflow-wrap: break-word;
   pointer-events: none;
   user-select: none;
 }
@@ -214,8 +618,8 @@ body {
 /* On a low screen the readout is one line until it is pressed, and one line again at the next press. */
 @media (max-height: 420px) {
   #status {
-    max-width: min(46vw, 340px);
-    font-size: 12px;
+    max-width: max(var(--plate), min(40vw, 300px));
+    font-size: var(--size-sm);
     cursor: pointer;
     pointer-events: auto;
     -webkit-tap-highlight-color: transparent;
@@ -236,40 +640,58 @@ body {
   pointer-events: none;
 }
 
+/*
+ * A sign over a village or an army: a small wooden board with cream writing, a little askew,
+ * every other one the other way. The script writes the tilt into the transform it sets for every
+ * picture, after the move, so the sign turns about its own middle and stays over its spot.
+ */
 .label {
+  --sign-tilt: var(--tilt-1);
   position: absolute;
   top: 0;
   left: 0;
-  padding: 1px 7px;
-  border-radius: 9px;
-  background: rgba(20, 26, 30, 0.62);
-  color: #f1f3f4;
-  font: 12px/1.5 system-ui, sans-serif;
+  display: grid;
+  align-items: center;
+  column-gap: var(--space-3);
+  row-gap: var(--space-1);
+  padding: var(--space-1) var(--space-5);
+  border-radius: var(--radius-sign);
+  background: url(./art/wood.webp), var(--wood);
+  box-shadow: var(--sign-shadow);
+  color: var(--on-dye);
+  font: 700 var(--size-sm) / var(--line-text) var(--face-text);
   white-space: nowrap;
   user-select: none;
   will-change: transform;
 }
 
-/* What belongs to a leader carries a dot of that leader's colour. */
+.label:nth-child(2n) {
+  --sign-tilt: calc(var(--tilt-1) * -1);
+}
+
+/* What belongs to a leader carries a dot of that leader's colour, ringed in cream. */
+.label.is-owned {
+  grid-template-columns: auto auto;
+}
+
 .label.is-owned::before {
   content: '';
-  display: inline-block;
-  width: 8px;
-  height: 8px;
-  margin-right: 5px;
+  width: var(--space-4);
+  height: var(--space-4);
   border-radius: 50%;
   background: var(--owner);
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.55);
+  box-shadow: 0 0 0 1.5px var(--on-dye);
 }
 
 /*
  * Under the name of an army of the player's, how much heart it has (blue) and how much food it
- * carries of what it can carry (red), as two thin bars across the tag.
+ * carries of what it can carry (red), as two bars in an ink groove across the sign.
  */
 .label-bars {
+  grid-column: 1 / -1;
   display: grid;
-  gap: 2px;
-  margin: 1px 0 4px;
+  gap: var(--space-1);
+  padding-bottom: var(--space-1);
 }
 
 .label-bars[hidden],
@@ -278,24 +700,23 @@ body {
 }
 
 .label-bar {
-  height: 4px;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.16);
-  overflow: hidden;
+  height: var(--space-3);
+  padding: 1px;
+  border-radius: 1px;
+  background: var(--track);
 }
 
 .label-fill {
   height: 100%;
   width: 0;
-  border-radius: 2px;
 }
 
 .label-bar.is-morale .label-fill {
-  background: #4f9bea;
+  background: var(--morale);
 }
 
 .label-bar.is-food .label-fill {
-  background: #e0473c;
+  background: var(--food);
 }
 
 /*
@@ -371,54 +792,82 @@ body {
 /* Short notices of what has just happened. */
 #feed {
   position: fixed;
-  top: calc(max(4px, env(safe-area-inset-top)) + var(--bar) + var(--roster) + 14px);
+  top: calc(max(4px, env(safe-area-inset-top)) + var(--bar) + 14px);
   right: max(12px, env(safe-area-inset-right));
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 6px;
+  gap: var(--space-3);
   max-width: min(340px, 46vw);
   pointer-events: none;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 
-/* The edge of a notice is in the colour of the leader whose doing it was. */
+/*
+ * A notice is a strip of undyed cloth with a stripe painted down its left edge in the colour of
+ * the leader whose doing it was (soft brown for nobody's). It slides in from the right edge and
+ * fades as it goes. Each hangs a little askew, the other way from the one before it: the script
+ * marks it when it comes, so that one leaving does not turn the rest.
+ */
 .feed-item {
+  --stripe: linear-gradient(var(--edge, var(--ink-soft)), var(--edge, var(--ink-soft)));
   box-sizing: border-box;
   margin: 0;
-  padding: 6px 10px;
+  padding: var(--space-4) var(--space-5) var(--space-4) calc(var(--space-6) + var(--space-2));
   border: 0;
-  border-left: 3px solid var(--edge, #8d98a2);
-  border-radius: 8px;
-  background: rgba(20, 26, 30, 0.8);
-  color: #e8ecef;
-  font: 13px/1.35 system-ui, sans-serif;
+  background: none;
+  color: var(--ink);
+  font: 400 var(--size-md) / var(--line-text) var(--face-text);
   text-align: left;
+  rotate: var(--tilt-1);
+  animation: notice-slide var(--slide-time) var(--slide-ease) both;
+  /* As long as the script lets it fade before it takes it away. */
   transition: opacity 0.6s;
 }
 
-/* One that happened somewhere can be pressed, to look there. */
+.feed-item.is-other {
+  rotate: calc(var(--tilt-1) * -1);
+}
+
+/* The stripe stands half the fray in from the left edge, where the fray leaves it whole. */
+.feed-item::before {
+  background:
+    var(--stripe) calc(var(--fray) / 2) 50% / var(--space-3) calc(100% - var(--space-5)) no-repeat,
+    url(./art/brush.webp),
+    var(--dye);
+}
+
+/* One that happened somewhere can be pressed, to look there: it lifts under the pointer. */
 button.feed-item {
   cursor: pointer;
   pointer-events: auto;
   touch-action: manipulation;
+  transition:
+    translate var(--lift-time) ease-out,
+    opacity 0.6s;
 }
 
-button.feed-item:hover,
-button.feed-item:focus-visible {
-  background: rgba(46, 55, 61, 0.96);
-  outline: none;
+button.feed-item:not(.is-alarm):active {
+  --dye: var(--cloth-shade);
 }
 
-/* Bad news for the player. */
+/*
+ * Bad news for the player: black cloth with cream writing, ringed inside its edge in the colour of
+ * the one who did it (in cream when nobody did), with no stripe.
+ */
 .feed-item.is-alarm {
-  background: rgba(82, 30, 24, 0.92);
+  --dye: var(--sable);
+  --stripe: none;
+  padding: var(--space-6);
+  color: var(--on-dye);
+  font-weight: 500;
 }
 
-button.feed-item.is-alarm:hover,
-button.feed-item.is-alarm:focus-visible {
-  background: rgba(104, 38, 30, 0.96);
+/* As deep as the fighting hem on a banner: any shallower, the fray eats the ring. */
+.feed-item.is-alarm::before {
+  outline: 2px solid var(--edge, var(--on-dye));
+  outline-offset: calc(var(--space-5) * -1);
 }
 
 .feed-item.is-leaving {
@@ -426,60 +875,70 @@ button.feed-item.is-alarm:focus-visible {
 }
 
 /*
- * The name plates of the captains. The captains themselves stand at the map, in the world; a
- * plate floats over its captain's head while he is in the picture, and waits at the upper edge
- * of the window while he is not. The script moves each plate; here is only how it looks.
+ * The name plates of the captains, one under another, the player's first. Those that find no
+ * room over the readout stand in a further column beside the first: the script says how many
+ * stand in a column. The captains themselves stand at the map, in the world.
  */
 #captains {
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: var(--plate);
+  grid-auto-columns: var(--plate);
+  gap: var(--space-4) var(--space-7);
+  flex: none;
 }
 
+/*
+ * A captain's banner, in the player's colour, hanging from its own pole and tilted a little,
+ * every other one the other way. A banner that comes swings once; one that was there already is
+ * marked "kept" by the script and stays still when the others are stood up again.
+ */
 .captain {
-  position: absolute;
-  top: 0;
-  left: 0;
+  --dye: var(--player);
   display: flex;
   flex-direction: column;
   align-items: center;
   box-sizing: border-box;
-  width: 122px;
+  width: 100%;
   margin: 0;
-  overflow: hidden;
-  padding: 3px 5px 4px;
-  border: 1.5px solid rgba(255, 255, 255, 0.18);
-  border-radius: 7px;
-  background: rgba(20, 26, 30, 0.9);
-  color: #f1f3f4;
-  font: 10.5px/1.25 system-ui, sans-serif;
+  padding: var(--space-5) var(--space-3) calc(var(--tail) + var(--space-2));
+  border: 0;
+  background: none;
+  color: var(--on-dye);
+  font: 400 var(--size-xs) / 1.25 var(--face-text);
+  text-align: center;
   cursor: pointer;
   pointer-events: auto;
   touch-action: manipulation;
-  will-change: transform;
+  rotate: calc(var(--tilt-2) * -1);
+  transform-origin: 50% var(--space-2);
 }
 
-/* His name, and beside it a short bar for every stripe he has. */
+.captain.is-other {
+  rotate: var(--tilt-2);
+}
+
+.captain:not(.is-kept) {
+  animation: banner-swing var(--swing-time) ease-out both;
+}
+
+/* His name, and beside it a short gilt bar for every stripe he has. */
 .captain-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: center;
-  gap: 1px 5px;
+  gap: var(--space-1) var(--space-3);
   max-width: 100%;
 }
 
 .captain-name {
-  font-size: 12px;
-  font-weight: 650;
+  font: 400 var(--title-sm) / var(--line-title) var(--face-title);
 }
 
 .captain-stripes {
   display: flex;
-  gap: 2px;
+  gap: var(--space-1);
 }
 
 .captain-stripes[hidden] {
@@ -487,23 +946,22 @@ button.feed-item.is-alarm:focus-visible {
 }
 
 .captain-stripe {
-  width: 3px;
-  height: 10px;
-  border-radius: 1px;
-  background: #e6b93c;
+  width: 4px;
+  height: 12px;
+  background: var(--gilt);
+  box-shadow: 0 1px 0 var(--wood-dark);
 }
 
 .captain-line {
   max-width: 100%;
   overflow: hidden;
-  color: #d5dbdf;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 /* What his army carries: a long list takes a second line. */
 .captain-kit {
-  color: #fff1a8;
+  color: var(--on-dye-soft);
   text-align: center;
   white-space: normal;
 }
@@ -512,64 +970,78 @@ button.feed-item.is-alarm:focus-visible {
   display: none;
 }
 
-.captain:hover,
-.captain:focus-visible {
-  border-color: rgba(255, 255, 255, 0.55);
-  outline: none;
+/* In a fight: a black hem, far enough inside the edge for the fray to leave it whole. */
+.captain.is-fighting::before {
+  outline: 3px solid var(--sable);
+  outline-offset: calc(var(--space-5) * -1);
 }
 
-.captain.is-fighting {
-  border-color: #e2452f;
-}
-
-/* The one the player is giving orders to. */
+/* The one the player is giving orders to: a gilt band under the pole. */
 .captain.is-picked {
-  border-color: #fff1a8;
-  background: rgba(46, 55, 61, 0.95);
+  --band: linear-gradient(var(--gilt), var(--gilt));
+  --band-at: var(--space-4);
+  --band-size: var(--space-3);
 }
 
-/* A small or narrow screen: smaller plates, so the world stays visible. */
+/*
+ * A small or narrow screen: smaller banners, with a thinner pole, a shallower tail and a finer
+ * fray, so the world stays visible and the fray leaves the longest line whole.
+ */
 @media (max-height: 420px), (max-width: 560px) {
   :root {
-    --roster: 50px;
+    --plate: 108px;
+    --pole: 7px;
+    --knob: 10px;
+    --tail: 10px;
+    --fray: 10px;
+  }
+
+  #captains {
+    column-gap: var(--space-6);
   }
 
   .captain {
-    width: 108px;
-    font-size: 9.5px;
+    padding: var(--space-4) var(--space-3) calc(var(--tail) + var(--space-1));
+    font-size: var(--size-2xs);
+    line-height: 1.15;
   }
 
   .captain-name {
-    font-size: 11px;
+    font-size: var(--size-lg);
   }
 }
 
-/* An upright phone holds two plates a side only if they are narrow. */
+/* An upright phone has room only for narrow plates beside the map. */
 @media (max-width: 420px) {
-  .captain {
-    width: 88px;
+  :root {
+    --plate: 88px;
   }
 }
 
 /*
- * The battle panel: while the army is attacking, the ways it can fight on, along the bottom
- * of the window.
+ * The battle banner: while the army is attacking, an azure banner on its pole at the bottom of
+ * the window, and under its title the ways the army can fight on, as cloth pennants. When a
+ * fight starts the banner drops from its pole and swings to rest, and the pennants follow one
+ * after another: the one motion of the overlay. It plays as the banner is shown, not as what
+ * it says changes.
  */
 #battle {
+  --dye: var(--azure);
   position: fixed;
-  left: 50%;
+  left: 0;
+  right: 0;
   bottom: max(10px, env(safe-area-inset-bottom));
-  transform: translateX(-50%);
   box-sizing: border-box;
   width: min(540px, calc(100vw - 16px));
-  padding: 7px 9px 9px;
-  border-radius: 10px;
-  background: rgba(20, 26, 30, 0.86);
-  color: #f1f3f4;
-  font: 12px/1.3 system-ui, sans-serif;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-6) calc(var(--tail) + var(--space-6));
+  color: var(--on-dye);
+  font: 400 var(--size-sm) / var(--line-text) var(--face-text);
   text-align: center;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
+  transform-origin: 50% var(--space-2);
+  animation: banner-swing var(--swing-time) ease-out both;
 }
 
 #battle[hidden] {
@@ -577,14 +1049,12 @@ button.feed-item.is-alarm:focus-visible {
 }
 
 .battle-title {
-  margin-bottom: 7px;
-  font-size: 13px;
-  font-weight: 650;
+  font: 400 var(--title-md) / var(--line-title) var(--face-title);
 }
 
 .battle-note {
-  margin: -3px 0 7px;
-  color: #fff1a8;
+  margin-top: var(--space-2);
+  color: var(--on-dye-soft);
 }
 
 .battle-note[hidden] {
@@ -592,84 +1062,119 @@ button.feed-item.is-alarm:focus-visible {
 }
 
 .battle-modes {
-  display: flex;
-  gap: 7px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-5);
+  margin-top: var(--space-5);
 }
 
-/* One way of fighting on, coloured by how hard it is. */
+/*
+ * One way of fighting on: a cloth pennant with a point, its name in the colour of how hard it
+ * is, hung a little askew, the outer two each their own way.
+ */
 .battle-mode {
+  --posture: var(--posture-0);
   position: relative;
-  flex: 1 1 0;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: var(--space-1);
   min-width: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1px;
   margin: 0;
-  padding: 6px 4px;
-  border: 2px solid rgba(255, 255, 255, 0.16);
-  border-radius: 8px;
-  background: rgba(38, 47, 53, 0.82);
-  color: inherit;
+  padding: var(--space-5) var(--space-4) calc(var(--tail) * 1.5 + var(--space-4));
+  border: 0;
+  background: none;
+  color: var(--ink);
   font: inherit;
+  text-align: center;
   cursor: pointer;
   touch-action: manipulation;
+  rotate: calc(var(--tilt-2) * -1);
+  transform-origin: 50% 0;
+  animation: pennant-swing var(--follow-time) ease-out var(--follow-from) both;
 }
 
-.battle-mode[data-level='0'] {
-  --posture: #86b96a;
+.battle-mode:nth-child(2) {
+  rotate: none;
+  animation-delay: calc(var(--follow-from) + var(--follow));
+}
+
+.battle-mode:nth-child(3) {
+  rotate: var(--tilt-2);
+  animation-delay: calc(var(--follow-from) + var(--follow) * 2);
+}
+
+.battle-mode[hidden] {
+  display: none;
 }
 
 .battle-mode[data-level='1'] {
-  --posture: #e0b84c;
+  --posture: var(--posture-1);
 }
 
 .battle-mode[data-level='2'] {
-  --posture: #dd5a44;
+  --posture: var(--posture-2);
 }
 
-.battle-mode:hover,
-.battle-mode:focus-visible {
-  border-color: rgba(255, 255, 255, 0.45);
-  outline: none;
+.battle-mode:not(.is-chosen):active {
+  --dye: var(--cloth-shade);
 }
 
-/* The way the army is fighting by now. */
+/* The way the army is fighting by now: the pennant dyed in its colour, with cream writing. */
 .battle-mode.is-chosen {
-  border-color: var(--posture);
-  background: rgba(58, 70, 78, 0.96);
+  --dye: var(--posture);
 }
 
-/* A way that has been chosen, but the messenger is still on his way with it. */
-.battle-mode.is-pending {
-  border-style: dashed;
-  border-color: var(--posture);
+.battle-mode.is-chosen :is(.battle-name, .battle-means) {
+  color: var(--on-dye);
+}
+
+/*
+ * A way that has been chosen, but the messenger is still on his way with it: light stripes of
+ * its colour over the cloth, and a dashed stitch inside the edge.
+ */
+.battle-mode.is-pending::before {
+  background:
+    repeating-linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--posture) 28%, transparent) 0 var(--space-3),
+      transparent var(--space-3) calc(var(--space-3) * 2)
+    ),
+    url(./art/brush.webp),
+    var(--cloth);
+}
+
+.battle-mode.is-pending::after {
+  content: '';
+  position: absolute;
+  inset: var(--space-4) var(--space-4) calc(var(--tail) * 1.5 + var(--space-1));
+  border: 1.5px dashed var(--posture);
+  pointer-events: none;
 }
 
 .battle-name {
-  font-size: 13px;
-  font-weight: 650;
+  font: 700 var(--size-md) / var(--line-title) var(--face-text);
   color: var(--posture);
 }
 
 /* What the way means: how hard it presses, and whom it spares. */
 .battle-means {
-  color: #d5dbdf;
+  font-size: var(--size-xs);
+  color: var(--ink-soft);
 }
 
+/* The key that picks it, on a black tab in the corner. */
 .battle-key {
   position: absolute;
-  top: -7px;
-  right: -5px;
-  min-width: 16px;
-  padding: 0 3px;
+  top: var(--space-3);
+  right: var(--space-3);
   box-sizing: border-box;
-  border-radius: 8px;
-  background: #e8ecef;
-  color: #1b2227;
-  font-size: 10px;
-  font-weight: 650;
-  line-height: 16px;
+  min-width: var(--space-6);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sign);
+  background: var(--sable);
+  color: var(--on-dye);
+  font: 700 var(--size-2xs) / var(--space-6) var(--face-text);
 }
 
 @media (hover: none) {
@@ -678,14 +1183,45 @@ button.feed-item.is-alarm:focus-visible {
   }
 }
 
-/* A phone on its side has little height to spare. */
+/*
+ * A phone on its side has little height to spare: a smaller title, the note on the title's line
+ * where it fits, and closer pennants, so the banner keeps clear of the readout.
+ */
 @media (max-height: 420px) {
+  #battle {
+    padding: var(--space-3) var(--space-5) calc(var(--tail) + var(--space-1));
+  }
+
   .battle-title {
-    margin-bottom: 5px;
+    display: inline;
+    font-size: var(--title-sm);
+  }
+
+  .battle-note {
+    display: inline;
+    margin-left: var(--space-4);
+    font-size: var(--size-2xs);
+  }
+
+  .battle-modes {
+    gap: var(--space-4);
+    margin-top: var(--space-2);
   }
 
   .battle-mode {
-    padding: 4px;
+    padding: var(--space-4) var(--space-2) calc(var(--tail) * 1.5 + var(--space-3));
+  }
+
+  .battle-mode.is-pending::after {
+    inset: var(--space-3) var(--space-3) calc(var(--tail) * 1.5 + var(--space-1));
+  }
+
+  .battle-name {
+    font-size: var(--size-sm);
+  }
+
+  .battle-means {
+    font-size: var(--size-2xs);
   }
 }
 
@@ -696,8 +1232,8 @@ button.feed-item.is-alarm:focus-visible {
 #wheel {
   position: fixed;
   inset: 0;
-  font: 12px/1.3 system-ui, sans-serif;
-  color: #f1f3f4;
+  color: var(--ink);
+  font: 400 var(--size-sm) / var(--line-text) var(--face-text);
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
@@ -710,7 +1246,7 @@ button.feed-item.is-alarm:focus-visible {
   position: absolute;
   inset: 0;
   /* A slight dimming sets the wheel apart from the world it lies over. */
-  background: rgba(12, 16, 19, 0.16);
+  background: var(--dim);
   touch-action: none;
 }
 
@@ -726,22 +1262,31 @@ body:has(#wheel:not([hidden])) #labels {
   height: 0;
 }
 
+/*
+ * The orders and the switch in the middle are round cloth discs in a wooden rim: the dye and its
+ * brush strokes fill the inside, the oak grain the rim.
+ */
 .wheel-item,
 .wheel-centre {
+  --dye: var(--cloth);
   position: absolute;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1px;
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  border: var(--space-2) solid transparent;
   border-radius: 50%;
-  background: rgba(20, 26, 30, 0.9);
-  color: inherit;
-  font: inherit;
+  background:
+    url(./art/brush.webp) padding-box,
+    linear-gradient(var(--dye), var(--dye)) padding-box,
+    url(./art/wood.webp) border-box,
+    var(--wood);
+  box-shadow: var(--sign-shadow);
+  color: var(--ink);
+  font: 700 var(--size-2xs) / var(--line-title) var(--face-text);
   cursor: pointer;
   transform: translate(-50%, -50%);
   touch-action: manipulation;
@@ -750,6 +1295,7 @@ body:has(#wheel:not([hidden])) #labels {
 .wheel-item {
   width: var(--item);
   height: var(--item);
+  transition: --dye var(--lift-time) ease-out;
 }
 
 .wheel-item svg {
@@ -763,58 +1309,58 @@ body:has(#wheel:not([hidden])) #labels {
 }
 
 .wheel-name {
-  font-size: 10px;
-  letter-spacing: 0.02em;
   white-space: nowrap;
 }
 
+/* How much an order would move, in figures that keep their width as they change. */
 .wheel-detail {
-  min-height: 14px;
-  font-size: 12px;
-  font-weight: 650;
+  min-height: var(--space-6);
+  font-size: var(--size-sm);
+  line-height: var(--space-6);
   font-variant-numeric: tabular-nums;
 }
 
+/* A detail in words is set smaller, and lighter than the name above it. */
 .wheel-detail.is-words {
-  font-size: 10px;
-  line-height: 14px;
+  font-size: var(--size-2xs);
+  font-weight: 400;
   white-space: nowrap;
 }
 
-.wheel-item:hover,
-.wheel-item:focus-visible,
-.wheel-centre:hover,
-.wheel-centre:focus-visible {
-  border-color: #fff1a8;
-  background: rgba(38, 47, 53, 0.96);
-  outline: none;
+/*
+ * The order under the pointer is dyed gilt; it does not lift. Pressed, it goes to the shaded
+ * cloth, as any cloth piece does, where the writing reads better than on a deeper gold.
+ */
+@media (hover: hover) {
+  .wheel-item:not(.is-off):hover {
+    --dye: var(--gilt);
+  }
 }
 
+.wheel-item:not(.is-off):active {
+  --dye: var(--cloth-shade);
+  transition-duration: var(--press-time);
+}
+
+/* An order that cannot be given here is faded; pressing it only shows why. */
 .wheel-item.is-off {
-  color: rgba(241, 243, 244, 0.42);
-  border-color: rgba(255, 255, 255, 0.1);
+  opacity: 0.5;
   cursor: default;
 }
 
-/* The shortcut key, on the rim of the item. */
+/* The shortcut key, a black tab on the rim. */
 .wheel-key {
   position: absolute;
-  top: -3px;
-  right: -3px;
-  min-width: 16px;
-  padding: 0 3px;
+  top: calc(var(--space-2) * -1);
+  right: calc(var(--space-2) * -1);
+  min-width: var(--space-6);
+  padding: 0 var(--space-2);
   box-sizing: border-box;
-  border-radius: 8px;
-  background: #e8ecef;
-  color: #1b2227;
-  font-size: 10px;
-  font-weight: 650;
-  line-height: 16px;
+  border-radius: var(--radius-sign);
+  background: var(--sable);
+  color: var(--on-dye);
+  font: 700 var(--size-2xs) / var(--space-6) var(--face-text);
   text-align: center;
-}
-
-.wheel-item.is-off .wheel-key {
-  opacity: 0.45;
 }
 
 /* Where there is no keyboard to speak of, the keys are not shown. */
@@ -824,74 +1370,68 @@ body:has(#wheel:not([hidden])) #labels {
   }
 }
 
-/* The posture switch, coloured by how hard the posture is. */
+/* The posture switch, dyed in the colour of how hard the posture is, with cream writing. */
 .wheel-centre {
+  --posture: var(--posture-0);
+  --dye: var(--posture);
   left: 0;
   top: 0;
   width: 68px;
   height: 68px;
-  border-width: 3px;
-  border-color: var(--posture);
+  color: var(--on-dye);
+}
+
+.wheel-centre[data-level='1'] {
+  --posture: var(--posture-1);
+}
+
+.wheel-centre[data-level='2'] {
+  --posture: var(--posture-2);
 }
 
 .wheel-centre .wheel-name {
-  font-size: 12px;
-  font-weight: 650;
+  font-size: var(--size-sm);
 }
 
 .wheel-centre .wheel-detail {
-  font-size: 10px;
+  min-height: 0;
+  font-size: var(--size-2xs);
   font-weight: 400;
-  color: var(--posture);
+  line-height: var(--line-text);
 }
 
 .wheel-centre .wheel-key {
   top: auto;
   right: auto;
-  bottom: -8px;
+  bottom: calc(var(--space-4) * -1);
 }
 
-.wheel-centre[data-level='0'] {
-  --posture: #86b96a;
-}
-
-.wheel-centre[data-level='1'] {
-  --posture: #e0b84c;
-}
-
-.wheel-centre[data-level='2'] {
-  --posture: #dd5a44;
-}
-
-.wheel-centre:hover,
-.wheel-centre:focus-visible {
-  border-color: var(--posture);
-}
-
+/*
+ * The title above the ring and the line under it are cloth strips, askew each its own way. The
+ * tilt goes at the end of the transform that places them, so each turns about its own middle.
+ */
 .wheel-title,
 .wheel-caption {
   position: absolute;
   left: 0;
   box-sizing: border-box;
-  padding: 4px 10px;
-  border-radius: 8px;
-  background: rgba(20, 26, 30, 0.9);
+  padding: var(--space-3) var(--space-6);
   text-align: center;
   pointer-events: none;
 }
 
 .wheel-title {
-  transform: translate(-50%, -100%);
+  transform: translate(-50%, -100%) rotate(calc(var(--tilt-1) * -1));
   white-space: nowrap;
 }
 
 .wheel-title-name {
-  font-weight: 650;
+  font: 400 var(--title-sm) / var(--line-title) var(--face-title);
 }
 
 .wheel-note {
-  color: #fff1a8;
-  font-size: 11px;
+  color: var(--ink-soft);
+  font-size: var(--size-2xs);
 }
 
 .wheel-note[hidden] {
@@ -899,13 +1439,28 @@ body:has(#wheel:not([hidden])) #labels {
 }
 
 .wheel-caption {
-  transform: translateX(-50%);
-  color: #d5dbdf;
+  width: 280px;
+  transform: translateX(-50%) rotate(var(--tilt-1));
+}
+
+/*
+ * On a low screen the strips close in, so that the title stays inside the window, and the caption
+ * takes the width it has there instead of a third line it has no height for.
+ */
+@media (max-height: 420px) {
+  .wheel-title,
+  .wheel-caption {
+    padding: var(--space-2) var(--space-5);
+  }
+
+  .wheel-caption {
+    width: min(400px, calc(100vw - var(--space-4) * 2));
+  }
 }
 
 /*
  * The screen at the end of a game. It covers the window, so nothing under it can be pressed
- * until the player has chosen to begin again or to go on.
+ * until the player has chosen to begin again or to go on; the island shows dimmed through it.
  */
 #ending {
   position: fixed;
@@ -913,7 +1468,7 @@ body:has(#wheel:not([hidden])) #labels {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(12, 16, 19, 0.6);
+  background: var(--shroud);
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
@@ -922,78 +1477,81 @@ body:has(#wheel:not([hidden])) #labels {
   display: none;
 }
 
+/*
+ * The card is a banner of undyed cloth on a pole, with a forked tail and a band in the winner's
+ * colour across its top, under the pole. It swings in once when the game is decided. Its buttons
+ * are the menus' cloth buttons.
+ */
 .ending-card {
+  --band: linear-gradient(var(--leader), var(--leader));
+  --band-at: var(--space-4);
+  --band-size: var(--space-7);
   box-sizing: border-box;
-  width: min(420px, calc(100vw - 24px));
-  max-height: calc(100vh - 16px);
-  padding: 18px 20px 16px;
-  border-top: 6px solid var(--leader);
-  border-radius: 12px;
-  background: rgba(20, 26, 30, 0.96);
-  color: #f1f3f4;
-  font: 14px/1.45 system-ui, sans-serif;
+  width: min(420px, calc(100vw - var(--space-7)));
+  padding: calc(var(--space-4) + var(--space-7) + var(--space-6)) var(--space-7) calc(var(--tail) + var(--space-6));
+  color: var(--ink);
+  font: 400 var(--size-md) / var(--line-text) var(--face-text);
   text-align: center;
+  filter: var(--hang-deep);
+  transform-origin: 50% var(--space-2);
+  /* Not held after it ends, as a menu banner's swing is not (see .menu-card). */
+  animation: banner-swing var(--swing-time) ease-out backwards;
 }
 
 .ending-title {
-  margin: 0 0 6px;
-  font-size: 22px;
-  font-weight: 650;
+  margin: 0 0 var(--space-3);
+  font: 400 var(--title-md) / var(--line-title) var(--face-title);
 }
 
 .ending-text {
-  margin: 0 0 14px;
-  color: #d5dbdf;
+  margin: 0 0 var(--space-6);
 }
 
 .ending-buttons {
   display: flex;
-  justify-content: center;
-  gap: 10px;
+  gap: var(--space-5);
 }
 
-.ending-button {
-  min-width: 120px;
-  min-height: 48px;
-  margin: 0;
-  padding: 0 16px;
-  border: 2px solid rgba(255, 255, 255, 0.22);
-  border-radius: 8px;
-  background: rgba(38, 47, 53, 0.9);
-  color: inherit;
-  font: inherit;
-  font-weight: 650;
-  cursor: pointer;
-  touch-action: manipulation;
+/* The two buttons share the width, the second askew the other way. */
+.ending-buttons > .ending-button {
+  flex: 1 1 0;
 }
 
-.ending-button.is-main {
-  border-color: #fff1a8;
+.ending-buttons > .ending-button + .ending-button {
+  rotate: calc(var(--tilt-1) * -1);
 }
 
-.ending-button:hover,
-.ending-button:focus-visible {
-  border-color: rgba(255, 255, 255, 0.6);
-  background: rgba(58, 70, 78, 0.96);
-  outline: none;
+/* A low window: the banner's padding closes in, as a menu banner's does. */
+@media (max-height: 520px) {
+  .ending-card {
+    padding: calc(var(--space-4) + var(--space-7) + var(--space-4)) var(--space-6) calc(var(--tail) + var(--space-4));
+  }
 }
 
 /*
  * The small map, in the lower left corner: the whole island from above. A press or a drag on
- * it brings the view to that spot.
+ * it brings the view to that spot. It sits in a wooden frame with a brass stud at each corner;
+ * the frame lies inside the map's box, so that what is placed around the map stays where it was.
  */
 #minimap {
+  --stud: radial-gradient(circle at 35% 35%, var(--gilt-light), var(--gilt-deep) 62%, transparent 68%);
   position: fixed;
   left: max(8px, env(safe-area-inset-left));
   bottom: max(8px, env(safe-area-inset-bottom));
+  box-sizing: border-box;
   width: var(--map);
   height: var(--map);
-  overflow: hidden;
-  border-radius: 8px;
-  background: #1b2227;
-  box-shadow:
-    0 0 0 1.5px rgba(20, 26, 30, 0.9),
-    0 0 0 2.5px rgba(255, 255, 255, 0.2);
+  border: var(--space-3) solid transparent;
+  border-radius: var(--radius-sign);
+  background:
+    var(--stud) left top / var(--space-3) var(--space-3) no-repeat border-box,
+    var(--stud) right top / var(--space-3) var(--space-3) no-repeat border-box,
+    var(--stud) left bottom / var(--space-3) var(--space-3) no-repeat border-box,
+    var(--stud) right bottom / var(--space-3) var(--space-3) no-repeat border-box,
+    linear-gradient(var(--sable), var(--sable)) padding-box,
+    url(./art/wood.webp) border-box,
+    var(--wood);
+  box-shadow: var(--sign-shadow);
   cursor: crosshair;
   touch-action: none;
   user-select: none;
@@ -1006,25 +1564,33 @@ body:has(#wheel:not([hidden])) #labels {
   height: 100%;
 }
 
-/* Where the window is narrow, the battle panel keeps to the right of the small map. */
+/*
+ * Where the window is narrow, the battle banner keeps to the right of the small map: centred in
+ * the room between the map and the right edge.
+ */
 @media (max-width: 900px) {
   #battle {
-    left: calc(50vw + var(--map) / 2 + 4px);
+    left: calc(var(--map) + 8px);
     width: min(540px, calc(100vw - var(--map) - 32px));
   }
 }
 
-/* How many pictures are drawn each second, for whoever has asked to see it. */
+/*
+ * How many pictures are drawn each second, for whoever has asked to see it: a small wooden sign,
+ * hung askew.
+ */
 #rate {
   position: fixed;
   right: max(8px, env(safe-area-inset-right));
   bottom: max(6px, env(safe-area-inset-bottom));
-  padding: 1px 7px;
-  border-radius: 9px;
-  background: rgba(20, 26, 30, 0.62);
-  color: #d5dbdf;
-  font: 11px/1.5 system-ui, sans-serif;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sign);
+  background: url(./art/wood.webp), var(--wood);
+  box-shadow: var(--sign-shadow);
+  color: var(--on-dye);
+  font: 700 var(--size-2xs) / var(--line-text) var(--face-text);
   font-variant-numeric: tabular-nums;
+  rotate: var(--tilt-3);
   pointer-events: none;
   user-select: none;
 }
@@ -1034,8 +1600,8 @@ body:has(#wheel:not([hidden])) #labels {
 }
 
 /*
- * The menus: a card in the middle of the window. It covers the window, so nothing under it can
- * be pressed. The main menu stands before any game and has nothing behind it.
+ * The menus: a banner in the middle of the window. It covers the window, so nothing under it can
+ * be pressed. Over a game the island shows through, dimmed.
  */
 #menu {
   position: fixed;
@@ -1043,7 +1609,7 @@ body:has(#wheel:not([hidden])) #labels {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(12, 16, 19, 0.6);
+  background: var(--shroud);
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
@@ -1052,59 +1618,103 @@ body:has(#wheel:not([hidden])) #labels {
   display: none;
 }
 
-/* Until a game is shown there is no island behind the menus: they have the window to themselves. */
+/* Until a game is shown there is no island behind the menus: they hang on the painted wall. */
 body.is-bare #menu {
-  background: radial-gradient(120% 90% at 50% 15%, #2c3d44 0%, #1b2227 55%, #11161a 100%);
+  background: url(./art/wall.webp), var(--wall);
 }
 
+/*
+ * The card is a banner on a pole, with a forked tail: gules for the main menu, vert for Paused,
+ * azure for the rest. It swings in when a screen comes, not when the same screen is drawn again
+ * after a choice. It does not scroll: a list too long for the window scrolls inside it.
+ */
 .menu-card {
+  --dye: var(--azure);
+  display: flex;
+  flex-direction: column;
   box-sizing: border-box;
-  width: min(400px, calc(100vw - 24px));
-  max-height: calc(100vh - 16px);
-  max-height: calc(100dvh - 16px);
-  padding: 18px 20px 16px;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
-  border-top: 6px solid #b7352d;
-  border-radius: 12px;
-  background: rgba(20, 26, 30, 0.96);
-  color: #f1f3f4;
-  font: 14px/1.4 system-ui, sans-serif;
+  width: min(400px, calc(100vw - var(--space-7)));
+  max-height: calc(100vh - var(--space-6));
+  max-height: calc(100dvh - var(--space-6));
+  padding: var(--space-7) var(--space-7) calc(var(--tail) + var(--space-6));
+  color: var(--on-dye);
+  font: 400 var(--size-md) / var(--line-text) var(--face-text);
+  filter: var(--hang-deep);
+  transform-origin: 50% var(--space-2);
+  /*
+   * The swing ends at rest and is not held after: a card that stayed on the animation's layer,
+   * under its own shadow and its buttons', was seen to lose the writing of a button.
+   */
+  animation: banner-swing var(--swing-time) ease-out backwards;
+}
+
+.menu-card.is-gules {
+  --dye: var(--gules);
+}
+
+.menu-card.is-vert {
+  --dye: var(--vert);
+}
+
+.menu-card.is-again {
+  animation: none;
 }
 
 .menu-title {
+  flex: none;
   margin: 0;
-  font-size: 22px;
-  font-weight: 650;
+  font: 400 var(--title-lg) / var(--line-title) var(--face-title);
   text-align: center;
 }
 
 .is-front .menu-title {
-  margin-bottom: 4px;
-  font-size: 30px;
-  letter-spacing: 0.02em;
+  font-size: var(--title-xl);
 }
 
 .menu-about {
-  margin: 2px 0 0;
-  color: #d5dbdf;
+  flex: none;
+  margin: var(--space-2) 0 0;
+  color: var(--on-dye-soft);
   text-align: center;
 }
 
+/*
+ * The list scrolls where the window is too low for it. It stands out a little into the banner's
+ * padding, so that the tilt, the lift and the keyboard's ring of what is in it are not cut.
+ */
 .menu-list {
+  flex: 0 1 auto;
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-top: 14px;
+  gap: var(--space-4);
+  min-height: 0;
+  margin: var(--space-3) calc(var(--space-4) * -1) 0;
+  padding: var(--space-4);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--on-dye-soft) transparent;
+}
+
+/* What is in the list keeps its height; the list scrolls instead. */
+.menu-list > * {
+  flex-shrink: 0;
+}
+
+.menu-list.is-many,
+.menu-list.is-long {
+  grid-auto-rows: max-content;
 }
 
 .menu-row {
   display: flex;
   align-items: stretch;
-  gap: 8px;
+  gap: var(--space-4);
 }
 
+/*
+ * A button is a cloth patch with a dashed stitch inside its edge, hung a little askew, each the
+ * other way from the one before it.
+ */
 .menu-button {
   flex: 1 1 auto;
   display: flex;
@@ -1115,160 +1725,195 @@ body.is-bare #menu {
   min-width: 0;
   min-height: 48px;
   margin: 0;
-  padding: 5px 14px;
-  border: 2px solid rgba(255, 255, 255, 0.22);
-  border-radius: 8px;
-  background: rgba(38, 47, 53, 0.9);
-  color: inherit;
-  font: inherit;
-  font-weight: 650;
+  padding: var(--space-5) var(--space-6);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 700 var(--size-lg) / var(--line-title) var(--face-text);
   text-align: center;
   cursor: pointer;
+  rotate: var(--tilt-1);
   touch-action: manipulation;
 }
 
-.menu-button.is-main {
-  border-color: #fff1a8;
+.menu-list > .menu-button:nth-child(2n of .menu-button),
+.menu-row .menu-beside {
+  rotate: calc(var(--tilt-1) * -1);
 }
 
-.menu-button:hover:not(:disabled),
-.menu-button:focus-visible {
-  border-color: rgba(255, 255, 255, 0.6);
-  background: rgba(58, 70, 78, 0.96);
-  outline: none;
-}
-
-.menu-button:disabled {
-  opacity: 0.45;
-  cursor: default;
-}
-
-/* It has asked whether it is meant, and waits for the second press. */
-.menu-button.is-asking {
-  border-color: #dd5a44;
-  color: #ffd9d2;
+.menu-button::after {
+  content: '';
+  position: absolute;
+  inset: var(--space-4);
+  border: 1.5px dashed var(--ink-soft);
+  pointer-events: none;
 }
 
 .menu-detail {
-  color: #d5dbdf;
-  font-size: 12px;
-  font-weight: 400;
+  margin-top: var(--space-1);
+  color: var(--ink-soft);
+  font: 400 var(--size-sm) / var(--line-text) var(--face-text);
 }
 
-/* A line of something that happened, not a heading. */
+/* The one most likely wanted is gilt. */
+.menu-button.is-main {
+  --dye: var(--gilt);
+}
+
+.menu-button.is-main .menu-detail {
+  color: var(--ink);
+}
+
+.menu-button:not(:disabled, .is-main, .is-asking, .is-quiet):active {
+  --dye: var(--cloth-shade);
+}
+
+.menu-button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* It has asked whether it is meant, and waits for the second press: dyed gules. */
+.menu-button.is-asking {
+  --dye: var(--gules);
+  color: var(--on-dye);
+}
+
+.menu-button.is-asking::after {
+  border-color: var(--on-dye-soft);
+}
+
+.menu-button.is-asking .menu-detail {
+  color: var(--on-dye-soft);
+}
+
+/* A line of something that happened, not a heading. One that leads nowhere has no stitch. */
 .menu-button.is-plain {
   align-items: flex-start;
-  font-size: 13px;
-  font-weight: 400;
+  font: 400 var(--size-md) / var(--line-text) var(--face-text);
   text-align: left;
 }
 
 .menu-button.is-plain:disabled {
   opacity: 1;
-  border-color: rgba(255, 255, 255, 0.1);
 }
 
-/* Something the screen is not there for: lighter, and across the whole width of a list in columns. */
+.menu-button.is-plain:disabled::after {
+  display: none;
+}
+
+/*
+ * Something the screen is not there for: no cloth, only a cream stitch on the banner's dye, and
+ * across the whole width of a list in columns.
+ */
 .menu-button.is-quiet {
   grid-column: 1 / -1;
-  border-color: rgba(255, 255, 255, 0.12);
-  background: none;
-  font-weight: 400;
+  color: var(--on-dye);
+  filter: none;
+}
+
+.menu-button.is-quiet::before {
+  display: none;
+}
+
+.menu-button.is-quiet::after {
+  border-color: var(--on-dye);
+}
+
+.menu-button.is-quiet .menu-detail {
+  color: var(--on-dye-soft);
 }
 
 /* The small button beside a larger one, or beside a field. */
 .menu-beside {
   flex: 0 0 auto;
   min-width: 84px;
-  font-weight: 400;
 }
 
 .menu-back {
+  flex: none;
   width: 100%;
-  margin-top: 14px;
-  font-weight: 400;
+  margin-top: var(--space-3);
 }
 
 /* A thing to set: its name to the left, the choice to the right. */
 .menu-set {
   align-items: center;
-  min-height: 44px;
+  justify-content: space-between;
+  gap: var(--space-5);
+  min-height: 48px;
 }
 
 .menu-label {
   flex: 1 1 auto;
-  font-weight: 650;
+  font-weight: 700;
 }
 
+/* The choices are small cloth patches; the chosen one is gilt. */
 .menu-options {
   flex: 0 0 auto;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
 }
 
 .menu-option {
   box-sizing: border-box;
   min-width: 58px;
-  min-height: 44px;
-  margin: 0 0 0 -2px;
-  padding: 0 12px;
-  border: 2px solid rgba(255, 255, 255, 0.22);
-  background: rgba(38, 47, 53, 0.9);
-  color: #d5dbdf;
-  font: inherit;
+  min-height: 48px;
+  margin: 0;
+  padding: 0 var(--space-5);
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 700 var(--size-md) / 1 var(--face-text);
+  font-variant-numeric: tabular-nums;
   cursor: pointer;
+  rotate: var(--tilt-1);
   touch-action: manipulation;
 }
 
-.menu-option:first-child {
-  margin-left: 0;
-  border-radius: 8px 0 0 8px;
-}
-
-.menu-option:last-child {
-  border-radius: 0 8px 8px 0;
-}
-
-.menu-option:hover,
-.menu-option:focus-visible {
-  position: relative;
-  border-color: rgba(255, 255, 255, 0.6);
-  outline: none;
+.menu-option:nth-child(2n) {
+  rotate: calc(var(--tilt-1) * -1);
 }
 
 .menu-option.is-on {
-  position: relative;
-  border-color: #fff1a8;
-  background: rgba(58, 70, 78, 0.96);
-  color: #f1f3f4;
-  font-weight: 650;
+  --dye: var(--gilt);
 }
 
+.menu-option:not(.is-on):active {
+  --dye: var(--cloth-shade);
+}
+
+/* The field is cloth with an ink stitch round it; the pointer over it pulls the stitch tight. */
 .menu-field {
   flex: 0 0 auto;
   box-sizing: border-box;
   width: 110px;
-  min-height: 44px;
+  min-height: 48px;
   margin: 0;
-  padding: 0 10px;
-  border: 2px solid rgba(255, 255, 255, 0.22);
-  border-radius: 8px;
-  background: #11161a;
-  color: inherit;
-  font: inherit;
+  padding: 0 var(--space-5);
+  border: 1.5px dashed var(--ink);
+  border-radius: 0;
+  background: url(./art/brush.webp), var(--cloth);
+  color: var(--ink);
+  font: 700 var(--size-md) / 1 var(--face-text);
   font-variant-numeric: tabular-nums;
   text-align: center;
   user-select: text;
 }
 
-.menu-field:focus-visible {
-  border-color: #fff1a8;
-  outline: none;
+@media (hover: hover) {
+  .menu-field:hover {
+    border-style: solid;
+  }
 }
 
 .menu-note {
   margin: 0;
-  color: #fff1a8;
-  font-size: 13px;
+  color: var(--on-dye-soft);
+  font-size: var(--size-sm);
   text-align: center;
 }
 
@@ -1278,7 +1923,7 @@ body.is-bare #menu {
  */
 @media (min-width: 620px) and (max-height: 960px) {
   .menu-card:has(.is-long) {
-    width: min(600px, calc(100vw - 24px));
+    width: min(600px, calc(100vw - var(--space-7)));
   }
 
   .menu-list.is-long {
@@ -1294,20 +1939,21 @@ body.is-bare #menu {
 /* A low window: the long lists of buttons go in two columns, and everything is a little closer. */
 @media (max-height: 520px) {
   .menu-card {
-    padding: 12px 16px;
+    padding: var(--space-4) var(--space-6) calc(var(--tail) + var(--space-4));
   }
 
   .menu-card:has(.is-many) {
-    width: min(600px, calc(100vw - 24px));
+    width: min(600px, calc(100vw - var(--space-7)));
   }
 
   .menu-title,
   .is-front .menu-title {
-    font-size: 20px;
+    font-size: var(--title-md);
   }
 
   .menu-list {
-    margin-top: 10px;
+    gap: var(--space-3);
+    margin-top: 0;
   }
 
   .menu-list.is-many {
@@ -1321,20 +1967,23 @@ body.is-bare #menu {
   }
 
   .menu-back {
-    margin-top: 10px;
+    margin-top: 0;
   }
 }
 
-/* What covers the window while an island is made ready. */
+/*
+ * What covers the window while an island is made ready: the painted wall, as behind the menus,
+ * with a banner of undyed cloth that says so. The banner does not swing. Making the island holds
+ * the page as soon as the veil is first drawn, and a swing would stay at its first, empty frame.
+ * Its writing is ink, which still reads on the bare wall where the cloth has not come yet.
+ */
 #veil {
   position: fixed;
   inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: radial-gradient(120% 90% at 50% 15%, #2c3d44 0%, #1b2227 55%, #11161a 100%);
-  color: #d5dbdf;
-  font: 16px/1.4 system-ui, sans-serif;
+  background: url(./art/wall.webp), var(--wall);
   user-select: none;
 }
 
@@ -1342,21 +1991,35 @@ body.is-bare #menu {
   display: none;
 }
 
+.veil-banner {
+  box-sizing: border-box;
+  max-width: calc(100vw - var(--space-7));
+  margin: 0;
+  padding: var(--space-7) var(--space-7) calc(var(--tail) + var(--space-6));
+  color: var(--ink);
+  font: 400 var(--title-md) / var(--line-title) var(--face-title);
+  text-align: center;
+  filter: var(--hang-deep);
+}
+
 /*
  * The page of models: what the game is drawn with, each turning on a stand of its own. It has
- * the window to itself, and scrolls where the window is too low for all of it.
+ * the window to itself, and scrolls where the window is too low for all of it. Everything on it
+ * hangs on the painted wall, which scrolls with it: the head on a banner, as in the menus, each
+ * kind of model under a wooden board with a cloth note, and each model on a piece of cloth.
  */
 #models {
   position: fixed;
   inset: 0;
   box-sizing: border-box;
   overflow-y: auto;
-  padding: 18px max(16px, env(safe-area-inset-right)) 28px max(16px, env(safe-area-inset-left));
-  background: radial-gradient(120% 90% at 50% 15%, #2c3d44 0%, #1b2227 55%, #11161a 100%);
-  color: #f1f3f4;
-  font: 14px/1.4 system-ui, sans-serif;
+  padding: var(--space-6) max(var(--space-6), env(safe-area-inset-right)) var(--space-7)
+    max(var(--space-6), env(safe-area-inset-left));
+  background: url(./art/wall.webp) local, var(--wall);
+  color: var(--ink);
+  font: 400 var(--size-md) / var(--line-text) var(--face-text);
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+  scrollbar-color: var(--ink-soft) transparent;
 }
 
 /* One picture over the whole window, drawn into wherever a stand is. Presses go through it. */
@@ -1369,78 +2032,92 @@ body.is-bare #menu {
   pointer-events: none;
 }
 
+/* The head is a banner on a pole, azure as the menus are, with the same choices and Back. */
 .models-head {
+  --dye: var(--azure);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px 18px;
+  gap: var(--space-4) var(--space-7);
+  box-sizing: border-box;
   max-width: 1100px;
-  margin: 0 auto 4px;
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-7) calc(var(--tail) + var(--space-5));
+  color: var(--on-dye);
+  filter: var(--hang-deep);
 }
 
 .models-title {
   margin: 0;
-  font-size: 26px;
-  font-weight: 650;
+  font: 400 var(--title-lg) / var(--line-title) var(--face-title);
 }
 
 .models-lead {
   flex: 1 1 320px;
   margin: 0;
-  color: #d5dbdf;
-  font-size: 13px;
+  font-size: var(--size-sm);
 }
 
 .models-picks {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 18px;
+  gap: var(--space-3) var(--space-7);
 }
 
 .models-set {
-  gap: 10px;
+  gap: var(--space-5);
 }
 
 .models-back {
   flex: 0 0 auto;
-  min-height: 44px;
-  font-weight: 400;
 }
 
 .models-section {
   max-width: 1100px;
-  margin: 14px auto 0;
+  margin: var(--space-7) auto 0;
 }
 
+/* The name of a kind of model is a wooden board; what it says of them, a strip of cloth under it. */
 .models-kind {
+  width: fit-content;
   margin: 0;
-  font-size: 18px;
-  font-weight: 650;
+  padding: var(--space-2) var(--space-5);
+  border-radius: var(--radius-sign);
+  background: url(./art/wood.webp), var(--wood);
+  box-shadow: var(--sign-shadow);
+  color: var(--on-dye);
+  font: 400 var(--title-sm) / var(--line-title) var(--face-title);
+  rotate: calc(var(--tilt-1) * -1);
 }
 
 .models-about {
-  margin: 2px 0 8px;
-  color: #d5dbdf;
-  font-size: 13px;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  margin: var(--space-3) 0 var(--space-5);
+  padding: var(--space-3) var(--space-6);
+  font-size: var(--size-sm);
+  rotate: var(--tilt-1);
 }
 
 .models-row {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-  gap: 10px;
+  gap: var(--space-6);
 }
 
+/*
+ * A model on a piece of cloth, round the square it turns in. The cloth hangs straight: the
+ * picture is drawn upright into the square, and a cloth askew would no longer frame it.
+ */
 .model-card {
   margin: 0;
-  overflow: hidden;
-  border: 2px solid rgba(255, 255, 255, 0.18);
-  border-radius: 10px;
-  background: rgba(20, 26, 30, 0.9);
+  padding: var(--space-4) var(--space-4) var(--space-5);
 }
 
-/* A model the game does not draw as the list stands. */
+/* A model the game does not draw as the list stands: a quieter cloth. */
 .model-card.is-unused {
-  border-style: dashed;
+  --dye: var(--cloth-shade);
 }
 
 /* The stand: a drag across it turns the model, a drag up or down still scrolls the page under a finger. */
@@ -1457,15 +2134,76 @@ body.is-bare #menu {
 .model-words {
   display: flex;
   flex-direction: column;
-  padding: 6px 10px 8px;
+  padding: var(--space-3) var(--space-2) 0;
 }
 
 .model-name {
-  font-weight: 650;
+  font-weight: 700;
   text-transform: capitalize;
 }
 
 .model-use {
-  color: #d5dbdf;
-  font-size: 12px;
+  color: var(--ink-soft);
+  font-size: var(--size-sm);
+}
+
+/* A low window: the head's title is smaller and its banner closes in, as a menu's does. */
+@media (max-height: 520px) {
+  .models-head {
+    padding: var(--space-4) var(--space-6) calc(var(--tail) + var(--space-4));
+  }
+
+  .models-title {
+    font-size: var(--title-md);
+  }
+}
+
+/*
+ * With reduced motion nothing swings, slides or lifts: what comes only fades in, and a press or a
+ * pointer changes a piece at once.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .captain:not(.is-kept) {
+    animation: banner-fade var(--fade-time) ease-out both;
+  }
+
+  .bar-button,
+  .captain,
+  .wheel-centre {
+    transition: none;
+  }
+
+  .feed-item {
+    animation: banner-fade var(--fade-time) ease-out both;
+  }
+
+  button.feed-item {
+    transition: opacity 0.6s;
+  }
+
+  /* The arrowhead over the army that takes the orders stands still. */
+  .arrowhead svg {
+    animation: none;
+  }
+
+  /* The battle banner and its pennants only fade in, all at once (over the pennants' stagger). */
+  #battle,
+  #battle .battle-mode {
+    animation: banner-fade var(--fade-time) ease-out both;
+  }
+
+  .battle-mode {
+    transition: none;
+  }
+
+  /* A menu banner and the ending's only fade in, and their buttons do not lift. */
+  .menu-card,
+  .ending-card {
+    animation: banner-fade var(--fade-time) ease-out backwards;
+  }
+
+  .menu-button,
+  .menu-option {
+    transition: none;
+  }
 }

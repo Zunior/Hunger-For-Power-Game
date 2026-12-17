@@ -238,8 +238,9 @@ describe('the settings on a device', () => {
 
   it('take nothing that makes no sense', () => {
     const store = memory();
-    store.setItem('hfp.settings', JSON.stringify({ sharp: 'yes', rivals: 9, edge: false, more: 1 }));
-    expect(readSettings(store)).toEqual({ ...USUAL_SETTINGS, edge: false });
+    // Edge scrolling was a setting until 2026-12-14: one kept from then is passed over.
+    store.setItem('hfp.settings', JSON.stringify({ sharp: 'yes', rivals: 9, fps: true, edge: false, more: 1 }));
+    expect(readSettings(store)).toEqual({ ...USUAL_SETTINGS, fps: true });
     store.setItem('hfp.settings', 'not settings at all');
     expect(readSettings(store)).toEqual(USUAL_SETTINGS);
   });

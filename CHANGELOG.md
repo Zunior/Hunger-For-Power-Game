@@ -2,6 +2,13 @@
 
 What each stage of the game added, newest first.
 
+## 2026-12-14 — The map on a stone table, and painted banners
+
+- The island lies on a stone table, seen at a slant, with the captains standing round it, bigger; the board turns a quarter at a time
+- One medieval look for everything over the game: painted cloth banners, wooden signs, and a grey stone wall behind the menus, the end of a game and the loading screen
+- The view moves only when the map is dragged, no longer at the window's edge; zooming in over a town is smooth, and the table glides with the view
+- The small map and the readout can be used with the keyboard
+
 ## 2026-11-30 — People who keep apart, and models by others
 
 - Nobody walks through anybody, and armies take their corners in curves

@@ -20,13 +20,24 @@ export interface PowerMeter {
 const LETTER = 6.2;
 const AROUND = 10;
 
-/** Whether a colour, written "#rrggbb", is light enough to want dark writing on it. */
-function isLight(colour: string): boolean {
+/** The dark writing and the light, as the style sheet has them (--ink and --on-dye). */
+const INK = '#2a231e';
+const ON_DYE = '#f3e8cf';
+
+/** How bright a colour written "#rrggbb" looks, as WCAG measures it, from 0 to 1. */
+function luminance(colour: string): number {
   const value = Number.parseInt(colour.slice(1), 16);
-  const red = (value >> 16) & 0xff;
-  const green = (value >> 8) & 0xff;
-  const blue = value & 0xff;
-  return red * 0.299 + green * 0.587 + blue * 0.114 > 150;
+  const [red, green, blue] = [16, 8, 0].map((shift) => {
+    const channel = ((value >> shift) & 0xff) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue!;
+}
+
+/** Whether dark writing stands out better on a colour, written "#rrggbb", than light writing. */
+function isLight(colour: string): boolean {
+  const on = luminance(colour) + 0.05;
+  return on / (luminance(INK) + 0.05) > (luminance(ON_DYE) + 0.05) / on;
 }
 
 /**
@@ -55,7 +66,8 @@ export function createMeter(container: HTMLElement): PowerMeter {
         const full = `${part.label} ${percent}%`;
         piece.textContent = fits(full) ? full : fits(`${percent}%`) ? `${percent}%` : '';
         if (part.colour !== null) {
-          piece.style.background = part.colour;
+          // The colour only: the brush strokes over it come from the style sheet.
+          piece.style.backgroundColor = part.colour;
           piece.classList.toggle('is-light', isLight(part.colour));
         }
         piece.title = `${part.label}: ${part.people} of ${total} people (${percent}%)`;

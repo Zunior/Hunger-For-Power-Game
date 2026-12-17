@@ -966,8 +966,8 @@ The 3D world fills the window and every control is overlaid on it.
 |---|---|---|
 | Top bar | Top edge | The menu button, the date, the balance of power with one coloured part per leader, and the buttons that pause the game and set its speed |
 | Minimap | Bottom left | Ownership colours and army positions, and the outline of the board; click or tap to move the board there |
-| Captains | Standing at the left and right sides of the board, in the world | One figure per own army, turned toward the player across the map, visible down to where the map hides him. His name plate, with soldiers, food and morale, floats over his head, or waits at the upper edge of the window while he is out of the picture; click or tap either to select. They are the army roster |
-| Readout | Upper left, under the captains' plates | The army that takes the orders, and details of whatever was last selected |
+| Captains | Standing behind the far and right sides of the table round the board, in the world | One figure per own army, turned toward the player across the map, visible down to where the table hides him. His name plate, with soldiers, food and morale, stands in a column along the left edge of the window, under the bar; click or tap either to select. They are the army roster |
+| Readout | Left, at the foot of the column of plates, just above the small map | The army that takes the orders, and details of whatever was last selected |
 | Command wheel | At the cursor or finger | The orders valid for the chosen target, with the posture switch in its centre |
 | Event feed | Top right | Short notices: settlement captured, army starving, order delivered; a press on one goes to where it happened |
 
@@ -977,9 +977,9 @@ Controls:
 |---|---|---|
 | Select an army or settlement, inspect a villager | Left-click | Tap |
 | Give an order: on open ground the army marches there, on a settlement or an enemy army the command wheel opens | Right-click | Long press |
-| Rotate the camera | Right- or middle-button drag, or Q and E | Two-finger twist |
+| Turn the island a quarter of a turn | Right- or middle-button drag, or Q and E, a quarter a press | Two-finger twist |
 | Zoom | Mouse wheel | Pinch |
-| Pan | Left-button drag, W A S D, arrow keys or the screen edge | One-finger drag |
+| Pan | Left-button drag, W A S D or arrow keys (not the mouse resting at the edge of the window, since 2026-12-14) | One-finger drag |
 | Pause | P, or the pause button in the top bar | The pause button in the top bar |
 | Game speed 1x, 2x, 4x | 1, 2, 3, or the speed button in the top bar | The speed button in the top bar, which goes from 1x to 2x to 4x and round again |
 | Change how an attack in progress is fought | Z, X, C, or the buttons of the battle panel | The buttons of the battle panel |
@@ -988,8 +988,9 @@ Controls:
 | Bring the view to another part of the island | Click or drag on the small map | Tap or drag on the small map |
 
 - **The captains at the map** (built in milestone 6). The world is a map on a table, and the
-  player's captains stand around it as people stand around a table with a map on it. No
-  table is drawn, no legs and no room: only the map, and the captains at its sides. They
+  player's captains stand around it as people stand around a table with a map on it. Since
+  2026-12-12 the table is drawn (see "The table" under Visual direction); before, only the
+  map was, and the captains at its sides. No legs and no room are drawn. They
   are figures in the world, not pictures on the screen: each has a head, a body, arms and
   legs and wears a uniform in his leader's colour, and everything of him shows down to where
   the map hides him. His arms hang straight down at his sides, however he leans, neither out
@@ -1016,31 +1017,44 @@ Controls:
   his cheek). Over his shoulders lies a shaggy mantle of dark fur, the player's ermine,
   white spotted with black. A captain wears a steel helmet with a crest, a guard over the
   nose and guards over the cheeks; a helmet of dark iron with horns; or a cap of fur with a
-  badge. Where the edge in front of him is so far below the middle of the board that any
-  corner of his boots would show, he stands lower. He is far larger than anything on the
-  map, as a man is beside a map: beside the whole island about 32 tiles from the table to
-  the top of his head (since 2026-11-30, when the board came to be seen square on; before,
-  45 beside the island seen as a diamond, as big in the picture as now). Since 2026-11-29
-  the table is the board, the part of the map in the picture, and he stands at it as big
-  beside it whatever it holds, so that he stays the same in the picture while the map moves
-  under his hands; he stands as high as the highest ground along the sides where the
-  captains stand, a little higher than the middle of the board at most, so that a hill
-  there does not hide him.
-- **Where they stand** (since 2026-11-30, at the player's word, when the board came to be
-  seen square on: asked whether the captains should stand in a row behind its far side or
-  along its left and right sides, he chose the sides; before, they stood around the two far
-  sides of the diamond). They stand at the left and right sides of the board: the player
-  himself at the left side, a little toward its far end, his first captain across from him
-  at the right side, and the next two nearer the player, one on each side, far enough apart
-  that none stands in front of another in the picture. Each stands a step back from the
-  edge, so far that in the picture he is beside the map and none of it is behind him: closer
-  in, as first built, they hid the far corners of the map. Each faces the middle of the near
-  side, so that he is turned toward the player as well as toward the map, and the edge of
-  the board beside him hides him from where its line passes him downward. A fifth, sixth
-  and seventh stand behind the far side, to the left, to the right and in the middle;
-  there, their plates and the bar hide their faces (with so many captains, not seen to
-  matter yet). When the map is turned they keep their side of the table, so it is the map
-  that turns in front of them. They are in the picture at every zoom (before 2026-11-29
+  badge. He stands so that the edge of the table in front of him crosses him at his waist,
+  at the buckle of his belt, and is seen from the waist up (since 2026-12-11, at the
+  player's word; until 2026-12-12 it was the edge of the map, and he rose and sank with it,
+  no higher than the picture had room for over his head; before 2026-12-11, he stood with
+  his hips level with the middle of the board, so that the edge crossed him anywhere from his
+  chest to his boots). The table lies level, so the captains all stand as high, and rise and
+  sink with it. He is far larger than anything on the map, as a man is beside a map: beside the whole
+  island about 63 tiles from his hips to the top of his head (since 2026-12-12, two thirds of
+  the 95 of the day before, when the map came to be drawn half as big again and he no
+  bigger; from 2026-12-11, at the player's word, three times as tall as before, in two steps:
+  first half as tall again, then twice that; from 2026-11-30, when the board came to be seen
+  square on, about 32; before that, 45 beside the island seen as a diamond, as big in the
+  picture as the 32). Since 2026-12-12 the picture leaves room for all of him, up to just
+  under the bar, and the map lies in the lower part of the picture under the captains, as in
+  the player's picture of a map on a table: from his waist to the top of his head a captain
+  at the far side is about a quarter as tall in the picture as the map is wide (earlier that
+  day, two fifths, with room over his head for his name plate too; on 2026-12-11 the picture
+  had room only for captains half as tall, and they reached up past the far edge of the map).
+  Since 2026-11-29 the table is in keeping with the board, the part of the map in the
+  picture, and he stands at it as big beside it whatever it holds, so that he stays the same
+  size in the picture while the map moves under his hands.
+- **Where they stand** (since 2026-12-12, at the player's word, after a picture of a map on a
+  table with a captain behind it: "captains can exist 2 on the top and 2 on the right side",
+  with "some distance between map and them"; from 2026-11-30, when the board came to be seen
+  square on, at its left and right sides, the player at the left, a step back from the edge
+  of the map; before, around the two far sides of the board seen as a diamond). They stand
+  behind the table, at its far side, along the top of the picture, and at its right side,
+  which runs down to the right from the far corner, the table between them and the map. The
+  player himself stands behind the far side, to the left, as the captain in the player's
+  picture does; his first captain behind the right side, nearest the far corner; the next
+  behind the far side, nearest that corner, over the far part of the map; and the next
+  further down the right side, nearer the player, in front of the lower part of the one
+  behind him in the picture. A fifth and sixth stand further out along the same two sides,
+  and a seventh behind the first. Each faces the near corner of the board, so that he is
+  turned toward the player as well as toward the map, and the edge of the table in front of
+  him hides him from where its line passes him downward. When the map is turned they keep
+  their side of the table, so it is the map that turns in front of them. They keep right of
+  the name plates along the left edge of the window. They are in the picture at every zoom (before 2026-11-29
   they stood at the far sides of the whole map, and close to the ground they were out of
   sight).
 - The player wears a circlet of gold and gold on his shoulders; the captains differ in what
@@ -1049,9 +1063,13 @@ Controls:
   his sword in a fight, and hangs his head, his colour faded, when it has nothing to eat.
   While an order is on its way to him he looks up from the map, at the player.
 - **Name plates.** Every captain has a plate with his name, his soldiers, what his army is
-  doing, and its food and morale. It floats over his head while he is in the picture, and
-  waits at the upper edge of the window, left or right, while he is not, so that he can
-  always be reached. Pressing a plate, or the captain himself, or his army on the map, makes
+  doing, and its food and morale. The plates stand one under another along the left edge of
+  the window, under the bar, the player's first, so that every captain can always be reached
+  (since 2026-12-12, at the player's word: "Army and captain info you can put on the left
+  above the map"; before, a plate floated over its captain's head while he was in the
+  picture, and waited at the upper edge of the window, left or right, while he was not).
+  Those that find no room over the readout stand in a column beside the first, and the map
+  gives way so that the captains keep clear of them. Pressing a plate, or the captain himself, or his army on the map, makes
   that army the one that takes the player's orders. Pressing the captain or his plate also
   brings the view in on his army: it glides over and comes down from the whole table to
   where the game opens, close enough to see the soldiers. A view that is closer already
@@ -1096,9 +1114,10 @@ Controls:
 - While a captain is attacking, the battle panel is his: its buttons send a messenger, the
   way that is on its way to him is marked with a dashed edge, and the way he is fighting
   changes when the messenger arrives.
-- The readout and the event feed sit below the upper edge, where the plates wait, and move
-  down to keep clear of the tallest plate. On a phone the plates are smaller; an upright
-  phone holds two a side.
+- The event feed sits at the upper right, under the bar, and the readout at the foot of the
+  column of plates, just above the small map (since 2026-12-12; before, both sat under the
+  plates waiting at the upper edge, and moved down to keep clear of the tallest). On a phone
+  the plates are smaller, and on an upright one narrower still.
 - Posture defaults to neutral and is remembered per army.
 - Each order has a keyboard shortcut shown on the wheel.
 - The wheel only opens where there is a choice. Open country offers nothing but a march, so
@@ -1227,7 +1246,7 @@ Controls:
   rival's in his colour from the right, and between them those who are nobody's. A mark
   at two thirds shows how far the player's part has to reach. Each part says whose it is
   and how much of the island that makes, as far as it has the room: "You 18%", "Free
-  36%", "Tolgar 23%". The captains' plates wait under the bar.
+  36%", "Tolgar 23%". The captains' plates stand under the bar, at the left.
 - **Rivals on the map** wear their leader's colour: soldiers, banners, the dot on a
   settlement's tag, the spirits of their dead. An army's tag has its leader's name:
   "Tolgar 20". The readout says what such an army is seen to be doing, marching, standing
@@ -1277,8 +1296,9 @@ Controls:
   Escape goes back a screen. On a low screen the buttons stand in two columns.
 - **Settings**, kept on the device and holding at once: the picture sharp or fast (fast
   draws three fifths as many pixels each way, about a third in all); rain and snow shown
-  or hidden; the view sliding at the edge of the window, on or off; and the frame rate
-  shown or hidden.
+  or hidden; and the frame rate shown or hidden. (The view sliding while the mouse rested at
+  the edge of the window was a setting, on by default, until 2026-12-14, when it was taken out
+  at the player's word: the view moves only when the ground is dragged.)
 - **The bar** along the upper edge has the menu button, the date ("Autumn day 8, year 1")
   with a line under it for "paused" and for the weather, the balance of power, the pause
   button and the speed button. Under a finger the buttons are 48 pixels across. Only the
@@ -1294,8 +1314,8 @@ Controls:
   somewhere brings the view there. What changes the map is marked on the small map by a
   ring that beats three times. The last forty notices can be read again under News in
   the menu, each with its date, also after the game was saved and loaded.
-- **The readout**, upper left, has the army that takes the orders and whatever was last
-  looked at. The date, the speed and the balance of power have left it for the bar.
+- **The readout**, at the left just above the small map (since 2026-12-12; before, at the
+  upper left), has the army that takes the orders and whatever was last looked at. The date, the speed and the balance of power have left it for the bar.
   A click or tap on the ground is a look at that tile, and the readout alone tells of it:
   nothing is drawn on the ground (2026-11-28, at the player's word; before, the tile was
   marked in pale yellow and stayed so until another was clicked).
@@ -1319,7 +1339,8 @@ While an order is in transit, a dotted line runs from the player's army to the r
 - **Style:** low-poly with flat shading and soft lighting. Every model is generated in code.
 - **Presentation:** the island is a solid block, cut off at the edge of the square map. The cut
   faces show soil over a band of bedrock, rising and falling with the hills that reach the edge,
-  and the sea in cross-section where water reaches it. The block can be turned to any angle.
+  and the sea in cross-section where water reaches it. The block can be turned a quarter of a
+  turn at a time (since 2026-12-13; before, to any angle).
 - **Mood:** a natural, mid-saturation palette, neither cartoon-bright nor grey.
 - **Detail:** moderate. People are recognisable figures with a body, head, limbs and the tool or
   weapon of their job. Buildings have roofs and doors. Trees come in a few shapes per type.
@@ -1329,34 +1350,105 @@ While an order is in transit, a dotted line runs from the player's army to the r
   where they are on screen, the map touching the lower edge, the upper edge a little above
   the captains' heads, and zooming and moving to be done inside the map, with the land cut off
   at its edge showing its cut as the edge of the map does). What is in the picture is a
-  square piece of the island, the board, seen square on: its near side along the lower edge
-  of the window, its far side under the upper edge, and the captains at its left and right
-  sides (since 2026-11-30, at the player's word: "rotate main map so it will be in parallel
-  with lower screen edge"; before, it was seen as a diamond, its near corner on the lower
-  edge of the window, the captains behind its two far sides and the upper edge of the window
-  a little above their heads). The picture leaves room over the heads of the two captains
-  furthest from the player for the bar along the upper edge of the window and their name
-  plates, so that these do not hide their faces, and room over the far side for the hills
-  there under the bar; in a window narrower than about 1.9 times its height it backs off as
-  far as the near corners of the board and the nearer captains need to be in it. The game
+  square piece of the island, the board, seen at a slant, turned 22 degrees from square on:
+  its near left corner is nearest, on the lower edge of the window, its near side rises a
+  little to the right, its left side stands nearly upright in the picture, its far side runs
+  nearly level under the captains, and its right side runs down to the right (since
+  2026-12-12, at the player's word, after a picture of a map on a table: "use the same angle
+  of the map as it is in the screenshot", which is not turned 45 degrees, "it has different
+  angle". Measured on that picture: its near edge rises about a quarter as much as it runs,
+  its right edge falls about half, its far edge is a little under half as long as its near
+  edge; turned 22 degrees and seen from as close as here, the board's edges come near that.
+  From 2026-11-30, at the player's word, "rotate main map so it will be in parallel with
+  lower screen edge", it was seen square on, with the captains at its left and right sides;
+  before, as a diamond, its near corner on the lower edge of the window, the captains behind
+  its two far sides). The first four captains reach up to just under the bar along the upper
+  edge of the window, so that it does not hide their faces (since 2026-12-12, at the player's
+  word: "the captain can go almost to the first text upper line where is also the menu";
+  before, the picture left room over their heads for their name plates too), and the picture
+  leaves room over the far corner for the hills there under the bar; in a window narrower for
+  its height than these need it backs off as far as the corners of the board and the first
+  four captains need to be in it, the captains right of their name plates along its left
+  edge. So the board is drawn half as wide again as before in a window of 1520 by 664: 758
+  CSS pixels from its left corner to its right, where it was 505 (since 2026-12-12, at the
+  player's word: "make the map 50% bigger"; the captains are two thirds as big beside it, and
+  so about as big in the picture as before, and the eye is a quarter nearer to it). The game
   begins with north up, as on the small map, and the sides of the board along the edges of
   the map; a view saved before then is turned back an eighth of a turn as it is read, so
   that it is turned as the game began then. The board stays where it is; panning, zooming
   and turning move the island under it. Zoomed out, it holds the whole island; zoomed in, a
-  smaller piece of it, down to about seven tiles a side (in a window of 1520 by 664; with the
-  same closest eye, the diamond was about five a side). Where the board cuts the land and the
-  sea off on its near side, their cut shows as at the edge of the map: soil, bedrock and
-  water; on its other sides, seen from inside it, nothing of the cut is seen. The board never
+  smaller piece of it, down to about six tiles a side (in a window of 1520 by 664; 5.8 since
+  2026-12-12, the eye then as near as 6 tiles from the middle of the board, where it was 8;
+  with the same closest eye, the diamond of before 2026-11-30 was about five a side). Where the board cuts the land and the sea off on its two near sides, their cut shows
+  as at the edge of the map: soil, bedrock and water, down to the table; on its other sides,
+  seen from inside it, nothing of the cut is seen. The board never
   hangs over nothing: its middle is held as far in from each edge of the map as it reaches
-  that way, and turned otherwise than at the start or by a quarter turn it holds less than
-  the whole map, with the map's corners left out. Everything else of the island is cut off at the board's
+  that way. It turns a quarter of a turn at a time, so that its sides always lie along the
+  edges of the map and its outline on the small map is square with that map (since
+  2026-12-13, at the player's word: "should be aligned with that map in parallel, and not by
+  some angle"; before, it turned to any angle, and turned otherwise than at the start or by a
+  quarter turn it held less than the whole map, with the map's corners left out). A turning
+  drag swings it round a quarter once it has gone 0.6 of a quarter, and keeps the rest, so a
+  drag of a quarter turns it a quarter; Q and E turn it a quarter a press; a view saved while
+  it could be turned to any angle comes back at the nearest quarter. It swings round no faster
+  than 3 radians a second, a quarter in about 0.6 seconds (at the player's word: "make it a
+  little slower, so the rotation dont be fast"; it settled first as quickly as the rest of the
+  view, in about a quarter of a second). Everything else of the island is cut off at the board's
   sides, spirits and all; the sky, the captains and the rain are drawn whole, in a pass of
   their own each. Nothing off the board can be pointed at, and no label stands for what is
-  off it. The small map outlines the board. The eye looks down at 38 degrees in the middle of
-  the picture at every zoom (before 2026-11-29: from 28 to 48 by how far out it was, and the
-  whole island floated in the sky, smaller the further out). The board is level with the
-  ground in its middle, so a steep slope close in shows tilted. `src/render/camera.ts`, and
-  `cutBoard` in `src/render/terrain.ts`.
+  off it. The small map outlines the board. The eye looks down at 24 degrees in the middle of
+  the picture at every zoom, and through a lens 65 degrees high, from closer than before, so
+  that the far side of the board is shorter in the picture than its near side, as in the
+  player's picture (since 2026-12-12; from 2026-11-29, 38 degrees, through a lens 45 degrees
+  high; before 2026-11-29: from 28 to 48 by how far out it was, and the whole island floated
+  in the sky, smaller the further out). The board is level with the ground in its middle, so
+  a steep slope close in shows tilted. The eye stands as high over the table wherever the board
+  is, so that the table and the captains stay where they are in the picture while the map
+  moves under them, and the land in the hole rises and falls (since 2026-12-12, at the
+  player's word: "The table should not go up and down while moving the map"; before, the eye
+  stood over the ground in the middle of the board, and the table rose and fell in the
+  picture as the land did). Where the board cuts the land off on its two near
+  sides, its cut is drawn. `src/render/camera.ts`, and `cutBoard` in `src/render/terrain.ts`.
+- **The table** (2026-12-12, at the player's word, after a picture of a map lying in a stone
+  table, with a captain standing behind it: "make like a table around the map similar as it
+  is on this picture"). The board lies in a square hole in a table laid with flagstones of
+  grey stone, in rows square with the board, a ring of darker stone round the hole as a frame
+  round the map. It reaches two flagstones, two fifths of the board's reach, past the board's
+  far and right sides, and the captains stand behind those two edges; the other ways it
+  reaches out of the picture. Behind the captains, and past the table's edges, is the sky.
+  It is in keeping with the board, as the captains are: whatever the board holds it is the
+  same table, its stones as big beside it. Its top lies as low as the lowest point of the
+  board's rim, so that it lies over the map nowhere; but never more than three tenths of the
+  board's reach below the ground in the middle of the board, nor above it. Close in, on a
+  hillside, the map is sunk in the table there, as in a tray, and the hole has walls of stone.
+  Where land on the board stands more than half the board's reach above that, the table lies
+  higher, so that no land stands more than that above it, and the ground in the middle sinks
+  in it, by at most half the reach (since 2026-12-12, when the eye came to stand over the
+  table and nearer to it: close in, a hill on the board rose over the eye, hid the captains
+  behind it and filled the picture). But wherever the sea is on the board, the table lies
+  level with it, and the sea fills the hole up to the stones; where the lowest land on the
+  board stands above the sea, the table lies at most four times as high above the sea as that
+  land, so that it comes down to the sea smoothly as a shore comes onto the board (since
+  2026-12-12, at the player's word: "The water level should always be on the table level";
+  before, where land on the board stood high, the table lay over the sea, and the sea was sunk
+  in it). With the table that low, land by the sea may stand high over it: where land on the
+  board would stand more than 0.85 of the board's reach above the table, a little under the
+  eye, the eye stays further off, at the nearest distance where the land fits. So close in by a
+  high coast the board holds more of the map than the zoom asks for. That distance is settled
+  where the view is headed, and the view glides to it; a turn of the wheel inward that would end
+  where the land does not fit goes on in to the nearest distance where it does, and where it fits
+  nowhere nearer, the view comes in as asked all the same, until the wheel is turned outward or
+  the view is sent elsewhere (since 2026-12-14, at the player's word: over a town by the sea the
+  picture flickered and the wheel had to be turned several times before the view came in; before,
+  the board was made bigger in every picture, by looks that came out differently from one picture
+  to the next). Where the view glides, the table glides to its height as quickly as the view
+  settles where the player moved it, so that it does not jump from one picture to the next as
+  the sea comes onto the board or leaves it (since 2026-12-14, at the player's word; before, it
+  was laid anew in every picture). The walls of the hole are drawn with the
+  island, before the sea, so that where the sea is in the hole they are seen through the water
+  (since 2026-12-13; drawn after it, they were drawn over it, and the sea in the hole looked
+  sunk far below the table though it was level with it). `src/render/table.ts`; the table's
+  height is `table` in `Board`, and the board's reach `reach`.
 - **Interface look:** dark semi-transparent panels with rounded corners, the device's system
   sans-serif font, simple line icons drawn as SVG, and each leader's colour as the accent.
 
@@ -2227,6 +2319,125 @@ Each milestone ends in something that runs.
   of the captain at the back of the right side made his army the one that takes orders and
   brought the view over to it. All 678 tests pass. Seen then, not changed: the hills along
   that side of the board, close in, hid most of that captain.
+- **2026-12-11, the captains at the edge by the waist, and bigger.** He asked for the
+  captains not to go up and down with the height of the ground, and to be bigger. Built
+  first as he was read: standing at one height beside the board, whatever the ground. They
+  stayed where they were in the picture, but wherever the edge in front of one was lower
+  than his feet, his boots showed with nothing under them, at the opening view the two
+  nearer captains, close in all four. Shown that, he asked for them to meet the edge of the
+  map at their waist. Built as described under the captains at the map: half as tall again,
+  half as far again from the edge, and standing with the buckle of the belt on the line of the
+  edge in front. The picture backs off to leave room for them, so the map is about a tenth
+  narrower in a window of 1520 by 664. A new test looks at four captains from 147 views,
+  close in, at the opening distance and further out, over hills and the sea: a press just
+  under the buckle never meets a captain and one just over it always does, except where a
+  hill in front holds him at the most he may rise; with the captains as they were, it fails.
+  Seen in the built game, in a tab of its own, at the opening view, with the map moved two
+  ways, close in and far out: every captain cut off by the edge at his belt; no warnings.
+  Close in, where the edge in front of them is low, the nearer two sink until little more
+  than head and shoulders is in the picture. All 679 tests pass; one test of how settlements
+  grow ran over its five seconds while the machine was busy, and passes with more time.
+  Not measured: how fast the picture is drawn.
+- **2026-12-11, the captains twice as big again, the map as big as it was.** He asked for the
+  captains to be twice as big, and, told that the picture would back off and the map grow
+  smaller, said it should not: the captains could reach above the upper edge of the map.
+  Built as described under the captains at the map: twice as tall, twice as far from the
+  edge, and the picture made for captains as tall as before, so the map is as big in it as
+  it was. In a window of 1520 by 664 their heads come up to about the far part of the map;
+  the nearer captain at each side stands in front of the lower part of the one behind him,
+  whose face is still seen; the plate over the player's head, close in and far out, lies
+  over the line about his army at the upper left. In a window narrower for its height than
+  1520 by 664, such as 1920 by 1080 or a tablet, the picture has less room at its sides than
+  they need, and they reach past its edges (worked out, not seen). The two tests of the captains now press on a captain's face, and
+  allow one captain in front of another above the buckle; both pass. Seen in the built game,
+  in a tab of its own, at the opening view, close in and far out; no warnings. Only the
+  captains' tests were run for this step.
+- **2026-12-12, the map on a table, seen at a slant.** He showed a picture of a map lying in a
+  stone table, seen at a slant, with a captain standing behind it, and asked for the same
+  angle of the map, two captains on the top and two on the right side, the map and the
+  captains in like proportion, and a table round the map so that the captains stand some way
+  from it. Asked first whether the map should be seen as a diamond, as in his picture, or
+  stay square on, he chose the diamond, and it was built so, at 45 degrees; while it was
+  being built he said his picture is not turned 45 degrees, "it has different angle". The
+  corners of the map and the slopes of its edges were measured on his picture; built as
+  described under the board and the table: turned 22 degrees, its near left corner nearest,
+  seen down 24 degrees through a lens 65 degrees high, and the map in the lower part of the
+  picture under the captains. The eye was first hung on the table, at the lowest point of the
+  board's rim: close in, on a hillside, the land then towered up toward the eye, so the eye
+  stays over the middle of the board, and the table may lie up to three tenths of the
+  board's reach below it, the map sunk in it there. A captain at the far side is, from his
+  waist to the top of his head, about two fifths as tall in the picture as the map is wide;
+  in the player's picture, a little under that. The opening view and the closest hold about a
+  twentieth less of the map than before: 32 and 5.7 tiles a side, in a window of 1520 by 664. Two new tests: one presses on four captains from 147 views, just
+  under and just over the buckle; one looks at the table under 676 views and finds it over
+  the rim nowhere, level with the sea furthest out, and sunk close in on some hillsides. All
+  680 tests pass. Seen in the game, in a tab of its own, at 1520 by 664 and at 1280 by 720:
+  at the opening view, close in, furthest out and turned an eighth; no warnings. Seen then,
+  not changed: the plate over the player's head lies over the middle of the line about his
+  army at the upper left, and at 1280 by 720 the plate of the captain beside him over its end;
+  past the table's right side, under the captains there, the sky shows. Not measured: how
+  fast the picture is drawn.
+- **2026-12-12, the map half as big again, and the table holding still.** He asked for the
+  map half as big again, and for the table not to go up and down while the map is moved. Asked
+  where the room for a bigger map should come from, he answered with a picture of the game:
+  the captains may reach almost to the bar, and the captains' plates and the line about the
+  army may go to the left, above the map. Built as described under the captains, the name
+  plates, the board and the table: the captains' crowns 6 CSS pixels under the bar, the plates
+  one under another at the left edge under the bar and the readout at the foot of that column
+  just above the small map, the captains right of the plates, and the captains two thirds as
+  big beside the board, 108 where they were 162. In a window of 1520 by 664 the board is 758
+  CSS pixels wide, where it was 505, and the eye about three quarters as far from it, so the
+  closest eye is 6 tiles from the middle of the board and the opening one 33, where they were
+  8 and 45: they hold 5.8 and 32 tiles a side, as before. The eye now stands over the table,
+  so the table and the captains stay where they are in the picture. That brought the land
+  close under the eye: close in, some land on the board rose over the eye in a quarter of
+  the views, and at the opening land on the far half of the board stood more than half the
+  board's reach above the table in about three views in ten, up to the chests of the
+  captains behind it; so the table rises where land on the board stands high, and close in
+  about a fifth of the views now show the middle of the board sunk in the table by more than
+  a quarter of the reach, and fewer than one in fifteen land over the eye (measured on three
+  islands, 1,682 views of each at each zoom). Two new tests: the table and the captains stay
+  where they are in the picture over 243 views of the island, close in and further out; and
+  the captains keep right of the plates in five shapes of window. The table test now looks
+  at the land on the board as well as at its rim. All 682
+  tests pass. Seen in the game, in a tab of its own, at 1520 by 664 at the opening view, close
+  in, panned and furthest out, at 1280 by 720, and at 844 by 390 with four plates and with
+  seven; no warnings. Seen then, not changed: with seven plates in a window as low as a
+  phone's they stand in three columns and the map is small; a notice in the feed at the upper
+  right lies over the head of the captain at the right; the trees are drawn in their boughs
+  and leaves from a little further out than before, at the opening view too, since that is
+  set by how near the eye is. The picture was drawn about 41 times a second at every zoom in
+  that tab, with the machine busy with another game; it was not compared with the build
+  before.
+- **2026-12-13, the sea level with the table.** He showed a picture of the board close in,
+  with the sea in the hole sunk far below the table and a hill on its right, and asked for the
+  sea always to be level with the table. Two things were found. Where land on the board stood
+  high, the rule of the day before lifted the table over the sea. And where the table did lie
+  level with the sea, the walls of the hole were drawn after the sea, which hides nothing drawn
+  after it, so they were drawn over the water below the stones, and the sea looked sunk all the
+  same. Now the table lies level with the sea wherever the sea is on the board, the board holds
+  more of the map where land by the sea would stand too high over it, and the walls of the hole
+  are drawn before the sea, which is seen over them. Measured on three islands, about 500 views
+  of each at each zoom: wherever the sea is on the board, it is level with the table in all of
+  them. Close in and at middle zoom the board holds more of the map than the zoom asks for in 16
+  to 27 views in a hundred, more than twice as much in 7 to 14, at most about six and a half
+  times as much (by a mountain on the coast, at the closest zoom); at the opening view in none.
+  The table test now asks for the sea level with the table and for the land on the board to
+  stay under the eye. Seen in the game, in a tab of its own, at 1520 by 664: close in over
+  open sea, at a shore with the land high over the table, at a hill inland, and at the view
+  that holds the most more of the map than the zoom asks for; no warnings.
+- **2026-12-13, the board turned a quarter at a time.** He showed the small map with the
+  outline of the board standing crooked in it, the view having been turned, and asked for it to
+  lie square with that map. Asked whether the board should turn only a quarter at a time or the
+  small map turn with the view, he chose the quarter turns. Seeing them, he asked to turn
+  smoothly as before, and the small map was made to turn with the view instead; then he said
+  the quarter turns were fine after all, only slower. So the board turns a quarter at a time
+  again, as described under the board, swings round no faster than 3 radians a second, and the
+  small map is north up as it was. A new test drags, trembles, presses Q and E and reads a
+  saved view back, and finds the board at rest square with the map each time, and another
+  that it takes a little over half a second to swing a quarter. Seen in the game, in a tab of
+  its own, at 1520 by 664: half a second after Q the board is still on its way round, and at
+  rest the outline on the small map is square; no warnings.
 
 ### Commands
 

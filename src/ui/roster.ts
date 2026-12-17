@@ -16,18 +16,8 @@ export interface RosterEntry {
 }
 
 export interface Roster {
-  /**
-   * Shows a name plate for each of these captains, in this order: the first belongs on the
-   * left, the next on the right, and so on.
-   */
+  /** Shows a name plate for each of these captains, one under another in this order. */
   update(entries: readonly RosterEntry[]): void;
-  /**
-   * Puts every plate where it belongs, moving it there over `dtSeconds`. `spotOf` says where
-   * on screen the top of a captain's head is, or null when he is not in the picture: his
-   * plate is then kept at the upper edge of the window, on his side, where it can still be
-   * pressed.
-   */
-  place(spotOf: (id: number) => { x: number; y: number } | null, dtSeconds: number): void;
 }
 
 interface Card {
@@ -40,19 +30,7 @@ interface Card {
   kit: HTMLElement;
   /** What the card says now, so that nothing is written again while nothing has changed. */
   written: string;
-  /** Where its upper left corner is, in CSS pixels; `placed` is false until it has been put anywhere. */
-  x: number;
-  y: number;
-  placed: boolean;
 }
-
-/** How far plates keep from the edge of the window and from each other, in CSS pixels. */
-const EDGE = 8;
-const BETWEEN = 6;
-/** How far over a captain's head his plate floats. */
-const OVERHEAD = 5;
-/** How quickly a plate moves to where it belongs, as a rate per second. */
-const GLIDE = 12;
 
 function make<K extends keyof HTMLElementTagNameMap>(tag: K, className: string): HTMLElementTagNameMap[K] {
   const element = document.createElement(tag);
@@ -60,22 +38,69 @@ function make<K extends keyof HTMLElementTagNameMap>(tag: K, className: string):
   return element;
 }
 
+/** How much room a part of the page keeps between the things in it, in CSS pixels. */
+function gapOf(element: HTMLElement): number {
+  return parseFloat(getComputedStyle(element).rowGap) || 0;
+}
+
 /**
- * The name plates of the captains. A captain stands at the map, in the world; his plate
- * floats over his head while he is in the picture, and waits at the upper edge of the window
- * while he is not. Pressing a plate calls `pick` with his army. `top` says how far down the
- * window the bar along its upper edge reaches: the plates keep under it.
+ * The name plates of the captains, one under another in `layer`, at the top of a column along
+ * the left edge of the window under the bar, above the small map, with `below`, the readout, at
+ * its bottom (since 2026-12-12, at the player's word; before, a plate floated over its captain's
+ * head while he was in the picture, and waited at the upper edge of the window while he was
+ * not). The captains themselves stand at the map, in the world. As many plates stand in a column
+ * as fit over the readout, and the rest in a further column beside it; `widened` is called when
+ * the plates come to take another width, for the captains keep right of them. Pressing a plate
+ * calls `pick` with his army.
  */
-export function createRoster(layer: HTMLElement, pick: (id: number) => void, top: () => number): Roster {
+export function createRoster(
+  layer: HTMLElement,
+  pick: (id: number) => void,
+  below: HTMLElement,
+  widened: () => void,
+): Roster {
+  const column = layer.parentElement!;
   let cards: Card[] = [];
-  /** The height kept free for plates along the upper edge of the window, in CSS pixels. */
-  let reserved = 0;
+  /** How wide the plates were, all their columns together, when they were last stood up. */
+  let wide = -1;
+
+  /**
+   * Counts how many plates stand in a column: as many as fit over the readout, at least one.
+   * Read only when something has changed, for it asks the page to be laid out.
+   */
+  function arrange(): void {
+    const readout = below.offsetHeight;
+    const room = column.clientHeight - (readout > 0 ? readout + gapOf(column) : 0);
+    const between = gapOf(layer);
+    let rows = 0;
+    let used = 0;
+    for (const card of cards) {
+      used += (rows > 0 ? between : 0) + card.button.offsetHeight;
+      if (rows > 0 && used > room) break;
+      rows++;
+    }
+    layer.style.gridTemplateRows = `repeat(${Math.max(1, rows)}, auto)`;
+    const width = layer.offsetWidth;
+    if (width !== wide) {
+      wide = width;
+      widened();
+    }
+  }
+  // The readout grows and shrinks as what it tells changes, and the column with the window.
+  new ResizeObserver(() => arrange()).observe(below);
+  window.addEventListener('resize', () => arrange());
 
   function build(entries: readonly RosterEntry[]): void {
-    const before = new Map(cards.map((card) => [card.id, card]));
+    // A captain who had a banner already keeps it still and askew as it was; only one who comes
+    // has his swing in, askew the other way from the banner above his.
+    const before = new Map(cards.map((card) => [card.id, card.button.classList.contains('is-other')]));
     for (const card of cards) card.button.remove();
+    let other = true;
     cards = entries.map((entry) => {
-      const button = make('button', 'captain');
+      const kept = before.get(entry.id);
+      other = kept ?? !other;
+      const button = make('button', kept === undefined ? 'captain' : 'captain is-kept');
+      button.classList.toggle('is-other', other);
       button.type = 'button';
       const head = make('span', 'captain-head');
       const name = make('span', 'captain-name');
@@ -87,21 +112,7 @@ export function createRoster(layer: HTMLElement, pick: (id: number) => void, top
       button.append(head, has, about, kit);
       button.addEventListener('click', () => pick(entry.id));
       layer.append(button);
-      // A plate that was there already stays where it is.
-      const was = before.get(entry.id);
-      return {
-        id: entry.id,
-        button,
-        name,
-        stripes,
-        has,
-        about,
-        kit,
-        written: '',
-        x: was?.x ?? 0,
-        y: was?.y ?? 0,
-        placed: was?.placed ?? false,
-      };
+      return { id: entry.id, button, name, stripes, has, about, kit, written: '' };
     });
   }
 
@@ -109,11 +120,13 @@ export function createRoster(layer: HTMLElement, pick: (id: number) => void, top
     update(entries) {
       const same = entries.length === cards.length && entries.every((entry, index) => entry.id === cards[index]!.id);
       if (!same) build(entries);
+      let changed = !same;
       entries.forEach((entry, index) => {
         const card = cards[index]!;
         const next = JSON.stringify(entry);
         if (next === card.written) return;
         card.written = next;
+        changed = true;
         card.name.textContent = entry.name;
         if (card.stripes.childElementCount !== entry.stripes) {
           card.stripes.replaceChildren(...Array.from({ length: entry.stripes }, () => make('i', 'captain-stripe')));
@@ -133,47 +146,8 @@ export function createRoster(layer: HTMLElement, pick: (id: number) => void, top
             `${entry.has}. ${entry.about}.${entry.kit === '' ? '' : ` ${entry.kit}.`}`,
         );
       });
-    },
-    place(spotOf, dtSeconds) {
-      const width = window.innerWidth;
-      const height = window.innerHeight;
-      const glide = 1 - Math.exp(-dtSeconds * GLIDE);
-      const upper = top();
-      // Each side has half the upper edge. Where the plates of a side do not fit beside one
-      // another, they lie over each other like cards in a hand.
-      const perSide = Math.ceil(cards.length / 2);
-      const room = (width - 2 * EDGE - BETWEEN) / 2;
-      let tallest = 0;
-      cards.forEach((card, index) => {
-        const plateWidth = card.button.offsetWidth;
-        const plateHeight = card.button.offsetHeight;
-        tallest = Math.max(tallest, plateHeight);
-        const step =
-          perSide > 1 ? Math.min(plateWidth + BETWEEN, Math.max(24, (room - plateWidth) / (perSide - 1))) : 0;
-        const spot = spotOf(card.id);
-        let x: number;
-        let y: number;
-        if (spot) {
-          // Over his head, as far as the window allows.
-          x = Math.max(EDGE / 2, Math.min(width - plateWidth - EDGE / 2, spot.x - plateWidth / 2));
-          y = Math.max(upper, Math.min(height - plateHeight - EDGE, spot.y - plateHeight - OVERHEAD));
-        } else {
-          // Out of the picture: at the upper edge, on his side, from the corner inward.
-          const inward = Math.floor(index / 2) * step;
-          x = index % 2 === 0 ? EDGE + inward : width - EDGE - plateWidth - inward;
-          y = upper;
-        }
-        card.x = card.placed ? card.x + (x - card.x) * glide : x;
-        card.y = card.placed ? card.y + (y - card.y) * glide : y;
-        card.placed = true;
-        card.button.style.transform = `translate(${Math.round(card.x)}px, ${Math.round(card.y)}px)`;
-      });
-      // The readouts under the upper edge keep clear of the tallest plate that may wait there.
-      if (tallest !== reserved) {
-        reserved = tallest;
-        if (tallest > 0) document.documentElement.style.setProperty('--roster', `${tallest}px`);
-        else document.documentElement.style.removeProperty('--roster');
-      }
+      // A plate may have grown or shrunk, or come or gone.
+      if (changed) arrange();
     },
   };
 }

@@ -46,11 +46,13 @@ export interface Wheel {
 /** Distance from the middle of the wheel to the middle of each item, and the size of an item. */
 const RADIUS = 92;
 const ITEM_SIZE = 66;
-/** Room kept for the title above the ring and the caption below it, and to the window's edge. */
-const TITLE_HEIGHT = 26;
-const NOTE_HEIGHT = 16;
-const CAPTION_HEIGHT = 44;
-const CAPTION_WIDTH = 280;
+/**
+ * Room kept for the title above the ring and the caption below it (cloth strips, the caption two
+ * lines high), and to the window's edge.
+ */
+const TITLE_HEIGHT = 34;
+const NOTE_HEIGHT = 17;
+const CAPTION_HEIGHT = 50;
 const GAP = 8;
 const MARGIN = 8;
 /**
@@ -111,7 +113,6 @@ export function createWheel(root: HTMLElement): Wheel {
   hub.style.setProperty('--item', `${ITEM_SIZE}px`);
   title.style.top = `${-(RADIUS + ITEM_SIZE / 2 + GAP)}px`;
   caption.style.top = `${RADIUS + ITEM_SIZE / 2 + GAP}px`;
-  caption.style.width = `${CAPTION_WIDTH}px`;
 
   function showCaption(): void {
     if (!content) return;
@@ -232,12 +233,14 @@ export function createWheel(root: HTMLElement): Wheel {
       pointed = null;
       openedAt = performance.now();
       fill(next);
+      // The style sheet sets the caption's width: wider on a low screen, which has the width and
+      // not the height for a third line. It is measured once the wheel is shown.
+      root.hidden = false;
       const reach = RADIUS + ITEM_SIZE / 2 + GAP + MARGIN;
-      const sideways = Math.max(RADIUS + ITEM_SIZE / 2, CAPTION_WIDTH / 2) + MARGIN;
+      const sideways = Math.max(RADIUS + ITEM_SIZE / 2, caption.offsetWidth / 2) + MARGIN;
       hub.style.left = `${clamp(x, sideways, window.innerWidth - sideways)}px`;
       const above = TITLE_HEIGHT + (next.note === '' ? 0 : NOTE_HEIGHT);
       hub.style.top = `${clamp(y, reach + above, window.innerHeight - reach - CAPTION_HEIGHT)}px`;
-      root.hidden = false;
     },
     show(next) {
       if (!root.hidden) fill(next);

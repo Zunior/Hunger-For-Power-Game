@@ -27,10 +27,11 @@ export interface InputHandlers {
 }
 
 export interface Input {
-  /** Applies whatever is being held down (keys, the mouse at the screen edge). Call once a frame. */
+  /**
+   * Applies the keys being held down. Call once a frame. The mouse moves the view only while it
+   * drags the ground: resting at the edge of the window does nothing (since 2026-12-14).
+   */
   update(dtSeconds: number): void;
-  /** Whether the view slides while the mouse rests at the edge of the window. */
-  setEdge(on: boolean): void;
 }
 
 /** How far a pointer may wander, and how long it may stay down, and still count as a tap. */
@@ -42,12 +43,13 @@ const ROTATE_PER_PIXEL = 0.006;
 const WHEEL_ZOOM = 0.0015;
 /** Pixels per wheel line, for browsers that report the wheel in lines. */
 const WHEEL_LINE = 33;
-/** Pan speed for keys and the screen edge, in screen pixels per second. */
+/** Pan speed for keys, in screen pixels per second. */
 const HELD_PAN_SPEED = 900;
-/** Turning speed for keys, in radians per second. */
-const HELD_TURN_SPEED = 1.6;
-/** Width of the strip along each edge where a resting mouse pans the view. */
-const EDGE_MARGIN = 10;
+/**
+ * Q and E turn the island a quarter of a turn a press, one each way (since 2026-12-13, when the
+ * board came to turn only a quarter at a time; before, the island turned while they were held).
+ */
+const TURN_KEYS: Record<string, number> = { KeyQ: 1, KeyE: -1 };
 /** The number keys 1, 2 and 3 set the game speed. */
 const SPEED_KEYS: Record<string, number> = { Digit1: 1, Digit2: 2, Digit3: 4 };
 
@@ -76,8 +78,6 @@ export function createInput(element: HTMLElement, handlers: InputHandlers): Inpu
   const held = new Set<string>();
   /** Set once a second finger lands; no tap is reported until every finger has lifted. */
   let severalFingers = false;
-  let mouse: { x: number; y: number } | null = null;
-  let edge = true;
 
   function local(event: PointerEvent): { x: number; y: number } {
     const box = element.getBoundingClientRect();
@@ -124,7 +124,6 @@ export function createInput(element: HTMLElement, handlers: InputHandlers): Inpu
 
   element.addEventListener('pointermove', (event) => {
     const { x, y } = local(event);
-    if (event.pointerType === 'mouse') mouse = { x, y };
     const pointer = pointers.get(event.pointerId);
     if (!pointer) return;
     const dx = x - pointer.x;
@@ -182,9 +181,6 @@ export function createInput(element: HTMLElement, handlers: InputHandlers): Inpu
   }
   element.addEventListener('pointerup', release);
   element.addEventListener('pointercancel', release);
-  element.addEventListener('pointerleave', (event) => {
-    if (event.pointerType === 'mouse') mouse = null;
-  });
   // The right button belongs to the game, not to the browser's menu.
   element.addEventListener('contextmenu', (event) => event.preventDefault());
 
@@ -209,13 +205,12 @@ export function createInput(element: HTMLElement, handlers: InputHandlers): Inpu
     if (event.code === 'KeyP' && !event.repeat) handlers.togglePause();
     const speed = SPEED_KEYS[event.code];
     if (speed !== undefined) handlers.speed(speed);
+    const turn = TURN_KEYS[event.code];
+    if (turn !== undefined && !event.repeat) handlers.rotate((turn * Math.PI) / 2);
     held.add(event.code);
   });
   window.addEventListener('keyup', (event) => held.delete(event.code));
-  window.addEventListener('blur', () => {
-    held.clear();
-    mouse = null;
-  });
+  window.addEventListener('blur', () => held.clear());
 
   const down = (...codes: string[]): boolean => codes.some((code) => held.has(code));
 
@@ -228,23 +223,9 @@ export function createInput(element: HTMLElement, handlers: InputHandlers): Inpu
       if (down('KeyD', 'ArrowRight')) across -= 1;
       if (down('KeyW', 'ArrowUp')) along += 1;
       if (down('KeyS', 'ArrowDown')) along -= 1;
-      if (edge && mouse && pointers.size === 0 && document.hasFocus()) {
-        if (mouse.x < EDGE_MARGIN) across += 1;
-        if (mouse.x > element.clientWidth - EDGE_MARGIN) across -= 1;
-        if (mouse.y < EDGE_MARGIN) along += 1;
-        if (mouse.y > element.clientHeight - EDGE_MARGIN) along -= 1;
-      }
       if (across !== 0 || along !== 0) {
         handlers.pan(across * HELD_PAN_SPEED * dtSeconds, along * HELD_PAN_SPEED * dtSeconds);
       }
-
-      let turn = 0;
-      if (down('KeyQ')) turn += 1;
-      if (down('KeyE')) turn -= 1;
-      if (turn !== 0) handlers.rotate(turn * HELD_TURN_SPEED * dtSeconds);
-    },
-    setEdge(on) {
-      edge = on;
     },
   };
 }

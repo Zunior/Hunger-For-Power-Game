@@ -7,8 +7,6 @@ export interface Settings {
   sharp: boolean;
   /** Rain and snow drawn as they fall. They slow a march whether they are drawn or not. */
   falling: boolean;
-  /** The view slides when the mouse rests at the edge of the window. */
-  edge: boolean;
   /** The number of pictures drawn each second is shown. */
   fps: boolean;
   /** What the player last chose for a new game: how many rivals, and whether it has weather. */
@@ -19,7 +17,6 @@ export interface Settings {
 export const USUAL_SETTINGS: Settings = {
   sharp: true,
   falling: true,
-  edge: true,
   fps: false,
   rivals: 2,
   weather: true,
@@ -38,7 +35,8 @@ export function readSettings(store: Store | null): Settings {
   }
   if (typeof kept !== 'object' || kept === null) return settings;
   const given = kept as Record<string, unknown>;
-  for (const key of ['sharp', 'falling', 'edge', 'fps', 'weather'] as const) {
+  // Edge scrolling, kept on devices until 2026-12-14, is no longer a setting and is passed over.
+  for (const key of ['sharp', 'falling', 'fps', 'weather'] as const) {
     if (typeof given[key] === 'boolean') settings[key] = given[key];
   }
   const rivals = given.rivals;

@@ -34,8 +34,9 @@ export function createEnding(container: HTMLElement): Ending {
       card.style.setProperty('--leader', content.colour);
       card.setAttribute('role', 'dialog');
       card.setAttribute('aria-label', content.title);
-      const again = make('button', 'ending-button is-main', content.again);
-      const on = make('button', 'ending-button', content.on);
+      // The menus' cloth buttons: the way on that is most likely wanted is gilt.
+      const again = make('button', 'menu-button ending-button is-main', content.again);
+      const on = make('button', 'menu-button ending-button', content.on);
       again.type = 'button';
       on.type = 'button';
       again.addEventListener('click', () => handlers.again());

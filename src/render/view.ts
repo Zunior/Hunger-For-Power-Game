@@ -20,6 +20,7 @@ import { createHomes } from './homes';
 import { buildMessengers } from './messengers';
 import { buildPeople } from './people';
 import { buildShots } from './shots';
+import { buildTable } from './table';
 import { createSeasonLook, seasonLook } from './seasons';
 import { surfaceY } from './space';
 import { buildTerrain } from './terrain';
@@ -58,8 +59,10 @@ const UP = new THREE.Vector3(0, 1, 0);
 const SKY_FAR = 1500;
 /**
  * The picture is drawn in three goes, each of what is on its layer: the sky; the island, cut
- * off at the sides of the board; and, whole, what stands outside the board or before it: the
- * captains, the faces where the board cuts the island off, and what falls from the sky.
+ * off at the sides of the board, and the walls of the hole in the table the board lies in, so
+ * that the sea is drawn over them; and, whole, what stands outside the board or before it: the
+ * table round it, the captains, the faces where the board cuts the island off, and what falls
+ * from the sky.
  */
 const ISLAND_LAYER = 0;
 const SKY_LAYER = 1;
@@ -90,7 +93,7 @@ export interface View {
   capture(state: GameState): void;
   /**
    * Draws the state, with moving things `alpha` of the way from the captured positions to now.
-   * `captains` are those who stand around the far side of the map, and how each is doing.
+   * `captains` are those who stand at the table round the map, and how each is doing.
    */
   render(state: GameState, alpha: number, dtSeconds: number, captains: readonly CaptainLook[]): void;
   resize(): void;
@@ -122,12 +125,6 @@ export interface View {
    * if that is nearer.
    */
   glideTo(x: number, y: number, closeTo?: number): void;
-  /**
-   * Where a captain's name plate belongs on screen, as of the last frame: the top of his
-   * head, which may be above the upper edge of the window while the rest of him is in the
-   * picture. Null when he is not standing at the map, or nothing of him is in the picture.
-   */
-  captainPlate(id: number): { x: number; y: number } | null;
   /** The captain standing at the map under a point of the canvas, in CSS pixels, if there is one. */
   captainAt(x: number, y: number): number | null;
   /** How the map is looked at: the spot in tiles from its corner, the side, and from how far. */
@@ -160,15 +157,15 @@ export interface ViewPose {
 }
 
 /**
- * The picture of the game, drawn on `canvas`. `over` says how many CSS pixels along the upper
- * edge of the window are taken by what is drawn over the picture there: the bar, and with it
- * the captains' name plates over their heads. The captains and the far side of the board
- * stand below that.
+ * The picture of the game, drawn on `canvas`. `over` says how many CSS pixels of the window are
+ * taken by what is drawn over the picture: along its upper edge the bar, `bar`, under which the
+ * far side of the board keeps, and `plates`, under which the captains' crowns keep; along its
+ * left edge the captains' name plates, `side`, right of which the captains keep.
  */
 export function createView(
   canvas: HTMLCanvasElement,
   state: GameState,
-  over: () => { bar: number; plates: number } = () => ({ bar: 0, plates: 0 }),
+  over: () => { bar: number; plates: number; side: number } = () => ({ bar: 0, plates: 0, side: 0 }),
 ): View {
   const world = state.world;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -239,6 +236,10 @@ export function createView(
   const works = buildWorks(world, state, apart);
   const flock = buildFlock(world, apart);
   const captains = buildCaptains(world, ABOVE_LAYER);
+  const table = buildTable();
+  table.group.traverse((part) => part.layers.set(ABOVE_LAYER));
+  // But the walls of the hole in it go down into the sea, and are seen through it.
+  table.walls.layers.set(ISLAND_LAYER);
   terrain.boardCut.traverse((part) => part.layers.set(ABOVE_LAYER));
   /** Everything that stands on the map and throws a shadow on it. */
   const standing = [trees, buildings, crops, people, armies, garrisons, defenders, messengers, works, flock].map(
@@ -262,6 +263,7 @@ export function createView(
     works.group,
     flock.group,
     captains.group,
+    table.group,
     terrain.boardCut,
   );
 
@@ -415,7 +417,6 @@ export function createView(
   const seaSurface = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   const onSea = new THREE.Vector3();
   const projected = new THREE.Vector3();
-  const lower = new THREE.Vector3();
 
   /** Where the point in `projected` is on screen, once it has been seen through the camera. */
   function onScreen(): ScreenPoint {
@@ -531,11 +532,12 @@ export function createView(
       weather.update(current.weather.sky, passed);
       // The sea runs with the game's clock too, but no faster than a sea does.
       terrain.swell(Math.min(passed, dtSeconds * 1.5));
-      // The board as it is now: the island is cut off at its sides, and on its near side the
-      // cut is drawn as the edge of the map is.
+      // The board as it is now: the island is cut off at its sides, and on its two near sides
+      // the cut is drawn as the edge of the map is. The table lies round it.
       const board = rig.board();
       fitSides(board);
       terrain.cutBoard(board);
+      table.update(board);
       // Far enough to one side that slopes facing away from the sun fall into shade.
       aimSun(board);
       // Around the spot that is looked at, the trees stand in their boughs and leaves.
@@ -547,7 +549,7 @@ export function createView(
       crops.sway(gameSeconds);
       shadeAll();
       dome.position.copy(rig.camera.position);
-      // The captains stand behind the far side of the board, wherever it is on the map.
+      // The captains stand behind the far sides of the table, wherever the board is on the map.
       captains.update(looks, board, rig.camera.position, dtSeconds);
       renderer.setClearColor(sky);
       renderer.clear();
@@ -569,8 +571,8 @@ export function createView(
       const height = canvas.clientHeight;
       if (width === 0 || height === 0) return;
       renderer.setSize(width, height, false);
-      const { bar, plates } = over();
-      rig.resize(width, height, plates, bar);
+      const { bar, plates, side } = over();
+      rig.resize(width, height, plates, bar, side);
     },
     pick(x, y) {
       const point = under(x, y);
@@ -600,19 +602,6 @@ export function createView(
     },
     lookAt: (x, y, distance) => rig.focus(x - half, y - half, distance),
     glideTo: (x, y, closeTo) => rig.glideTo(x - half, y - half, closeTo),
-    captainPlate(id) {
-      if (!captains.span(id, projected, lower)) return null;
-      projected.project(rig.camera);
-      lower.project(rig.camera);
-      const inFront = projected.z > -1 && projected.z < 1 && lower.z > -1 && lower.z < 1;
-      // In the picture: not off to a side, his hips not above its upper edge, his head not
-      // below its lower one.
-      if (!inFront || Math.abs(projected.x) > 1 || lower.y > 1 || projected.y < -1) return null;
-      return {
-        x: ((projected.x + 1) / 2) * canvas.clientWidth,
-        y: ((1 - projected.y) / 2) * canvas.clientHeight,
-      };
-    },
     captainAt(x, y) {
       pointer.set((x / canvas.clientWidth) * 2 - 1, 1 - (y / canvas.clientHeight) * 2);
       raycaster.setFromCamera(pointer, rig.camera);
@@ -630,8 +619,8 @@ export function createView(
       rig.restore({ x: pose.x - half, z: pose.y - half, yaw: pose.yaw, distance: pose.distance });
     },
     footprint() {
-      // The corners of the board: far to the left, far to the right, near to the right and near
-      // to the left, each so far back toward the eye and so far to the right.
+      // The corners of the board: as the eye sees it, corner on, the left, the far, the right
+      // and the near one, each so far along the board and so far across it (see `onBoardAt`).
       const { x, z, yaw, reach } = rig.board();
       return [
         [-1, -1],
