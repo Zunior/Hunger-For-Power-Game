@@ -307,7 +307,8 @@ loop.
   what stands between two dots, a number with its name, stays together.
 - `power.ts`: the writing on a share takes ink or cream by contrast, not by brightness.
 - `ending.ts`: its buttons carry the menus' class, `menu-button`, so they take the menus' look and
-  all five states.
+  all five states. The card is a modal `<dialog>`, so Tab stays on its two buttons; Escape and a
+  press beside them do nothing.
 - `index.html`: the veil's words sit in a `<p class="veil-banner">`, so the cloth can hang
   round them.
 

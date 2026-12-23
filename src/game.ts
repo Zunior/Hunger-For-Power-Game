@@ -434,14 +434,13 @@ const input = createInput(canvas, {
   togglePause: () => togglePause(),
   speed(multiplier) {
     playSpeed = multiplier;
-    // A speed key also sets a paused game going, but not under the screen at its end.
-    if (!ending.isOpen) paused = false;
+    // A speed key also sets a paused game going.
+    paused = false;
     setPace();
   },
-  // A menu over the game has the keys to itself.
-  blocked: () => menu.isOpen,
+  // A menu over the game has the keys to itself, and so has the screen at its end.
+  blocked: () => menu.isOpen || ending.isOpen,
   key(code) {
-    if (ending.isOpen) return false;
     // The wheel has the first say; the battle panel's keys work while the wheel is put away.
     if (wheel.key(code) || (!wheel.isOpen && battlePanel.key(code))) return true;
     if (code !== 'Escape') return false;
@@ -884,7 +883,7 @@ function frame(now: number): void {
   last = now;
   const dtSeconds = Math.min(elapsed, 250) / 1000;
   // While the wheel is open the view holds still, so the wheel stays over what it is about.
-  if (!wheel.isOpen && !menu.isOpen) input.update(dtSeconds);
+  if (!wheel.isOpen && !menu.isOpen && !ending.isOpen) input.update(dtSeconds);
   const alpha = loop.advance(elapsed);
   // An army that is no more takes no orders: they go to the player's own again.
   if (!commandedArmy()) commanded = firstArmy();

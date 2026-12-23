@@ -1465,29 +1465,29 @@ body:has(#wheel:not([hidden])) #labels {
 #ending {
   position: fixed;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   background: var(--shroud);
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 
-#ending[hidden] {
-  display: none;
-}
-
 /*
  * The card is a banner of undyed cloth on a pole, with a forked tail and a band in the winner's
  * colour across its top, under the pole. It swings in once when the game is decided. Its buttons
- * are the menus' cloth buttons.
+ * are the menus' cloth buttons. It is a modal dialog, which the browser puts in the middle of the
+ * window; the frame, the ground and the cut edges a browser gives a dialog are taken off.
  */
 .ending-card {
   --band: linear-gradient(var(--leader), var(--leader));
   --band-at: var(--space-4);
   --band-size: var(--space-7);
+  position: fixed;
   box-sizing: border-box;
   width: min(420px, calc(100vw - var(--space-7)));
+  max-width: none;
+  max-height: none;
+  overflow: visible;
+  border: 0;
+  background: none;
   padding: calc(var(--space-4) + var(--space-7) + var(--space-6)) var(--space-7) calc(var(--tail) + var(--space-6));
   color: var(--ink);
   font: 400 var(--size-md) / var(--line-text) var(--face-text);
@@ -1496,6 +1496,11 @@ body:has(#wheel:not([hidden])) #labels {
   transform-origin: 50% var(--space-2);
   /* Not held after it ends, as a menu banner's swing is not (see .menu-card). */
   animation: banner-swing var(--swing-time) ease-out backwards;
+}
+
+/* The game is dimmed by #ending already. */
+.ending-card::backdrop {
+  background: none;
 }
 
 .ending-title {

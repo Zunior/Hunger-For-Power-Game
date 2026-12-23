@@ -2,6 +2,12 @@
 
 What each stage of the game added, newest first.
 
+## 2026-12-23 — The end of a game keeps the keyboard
+
+- On the screen at the end of a game, Tab moves only between its two buttons, no longer to the game behind it
+- The arrow keys and the other keys of the game do nothing until one of the two buttons is pressed
+- A click beside the buttons no longer takes the keyboard off them
+
 ## 2026-12-14 — The map on a stone table, and painted banners
 
 - The island lies on a stone table, seen at a slant, with the captains standing round it, bigger; the board turns a quarter at a time

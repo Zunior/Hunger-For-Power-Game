@@ -24,16 +24,22 @@ function make<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, 
 }
 
 /**
- * The screen that says how the game came out: won, or lost. It lies over the whole window, so
- * nothing under it can be pressed until the player has chosen to begin again or to go on.
+ * The screen that says how the game came out: won, or lost. It lies over the whole window, and its
+ * card is a modal dialog, so nothing under it can be pressed or reached with the keyboard until
+ * the player has chosen to begin again or to go on.
  */
 export function createEnding(container: HTMLElement): Ending {
   return {
     show(content, handlers) {
-      const card = make('div', 'ending-card');
+      const card = make('dialog', 'ending-card');
       card.style.setProperty('--leader', content.colour);
-      card.setAttribute('role', 'dialog');
       card.setAttribute('aria-label', content.title);
+      // Only a button leaves the screen: not Escape or the phone's back gesture, which close a dialog.
+      card.setAttribute('closedby', 'none');
+      // A browser that does not know `closedby` closes it all the same, which then goes on with the game.
+      card.addEventListener('close', () => handlers.on());
+      // A press beside the buttons does not take the focus off them.
+      card.addEventListener('mousedown', (event) => event.preventDefault());
       // The menus' cloth buttons: the way on that is most likely wanted is gilt.
       const again = make('button', 'menu-button ending-button is-main', content.again);
       const on = make('button', 'menu-button ending-button', content.on);
@@ -46,6 +52,7 @@ export function createEnding(container: HTMLElement): Ending {
       card.append(make('h1', 'ending-title', content.title), make('p', 'ending-text', content.text), buttons);
       container.replaceChildren(card);
       container.hidden = false;
+      card.showModal();
       again.focus();
     },
     hide() {
