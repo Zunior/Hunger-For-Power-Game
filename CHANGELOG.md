@@ -2,6 +2,10 @@
 
 What each stage of the game added, newest first.
 
+## 2026-12-23 — The plan's test addresses, measured again
+
+- The addresses in the plan that open a game just before it is won or lost, a captain comes forward or a rival crosses the water lead there again
+
 ## 2026-12-23 — The end of a game keeps the keyboard
 
 - On the screen at the end of a game, Tab moves only between its two buttons, no longer to the game behind it

@@ -2462,8 +2462,8 @@ that travel by messenger. A fifth, `?bows=8&swords=6&boats=20&cannon=1`, starts 
 army with those items, to try weapons and boats without first making them. A sixth,
 `?rivals=1`, sets how many rival leaders there are, from none to three; without it there are
 two. A seventh, `?lead=ai`, lets the computer lead the player's armies too, to watch a game
-play itself: `?seed=19&rivals=1&lead=ai&day=165` is won two days later, and
-`?seed=1&rivals=1&lead=ai&day=130` lost within a week. An eighth, `?weather=0`, keeps the
+play itself: `?seed=6&lead=ai&day=118` is won two days later, and
+`?seed=1&rivals=1&lead=ai&day=88` lost three days later. An eighth, `?weather=0`, keeps the
 sky clear. To
 see rain without waiting for it, `?seed=123&rivals=0&day=62` starts in autumn a few days
 before it rains, and `?seed=123&rivals=0&day=92` in winter a few days before it snows. They
@@ -2471,15 +2471,16 @@ combine, as in `?seed=123&raiders=14&captains=2`.
 
 A ninth, `?island=6`, begins that island of the campaign whether it is open yet or not, with
 the stripes and the captains kept so far; the seed, the rivals and the weather are then the
-island's own. `?island=1&lead=ai&day=29` is won within a day, `?island=2&lead=ai&day=71`
-lost within a day, and on `?island=8&lead=ai&day=54` a captain has just come forward. An
-island won this way counts like any other if it is the one that was open. To see a rival
-cross the water: on `?seed=6&lead=ai&day=98` one does, and takes a village on the other
-side two days later. These days, and those of the games named above, were measured again
-on 2026-11-27, when fights for a village were made to begin in its fields: every change
-to how fights or rivals go moves them. Since that change no rival takes to the water on
-any of the ten islands within 400 days while the computer leads the player; before it,
-one did on island 6.
+island's own. `?island=1&lead=ai&day=28` is won within a day, `?island=4&lead=ai&day=57`
+lost within a day, and on `?island=10&lead=ai&day=48` the player is beaten within a day, with
+nothing left to him. An island won this way counts like any other if it is the one that was
+open. To see a captain come forward: on `?seed=26&lead=ai&day=26` one does within a day. To
+see a rival cross the water: on `?seed=30&lead=ai&day=59` one puts out within a day, lands
+six days later, and takes a village on the other side four days after that. These days, and
+those of the games named above, were measured again on 2026-12-23, the islands with no
+captain kept from before: every change to how fights or rivals go moves them. On the ten
+islands no rival lands on another shore within 400 days while the computer leads the player;
+on islands 5 to 8 and 10 they take to the water, but only to cut across a bay.
 
 `?models` shows the page of models in place of the game, and so does "Models" at the foot of
 the main menu: every model the game is drawn with (the four crowns, the three houses, the
