@@ -406,6 +406,7 @@ button.feed-item:focus-visible,
 .menu-button:focus-visible,
 .menu-option:focus-visible,
 .menu-field:focus-visible,
+.ending-card:focus-visible,
 #minimap canvas:focus-visible,
 #status:focus-visible {
   outline: 2px solid var(--gilt-light);

@@ -2,6 +2,10 @@
 
 What each stage of the game added, newest first.
 
+## 2026-12-24 — A gold ring for the banner at the end of a game
+
+- In Firefox and Safari, the banner at the end of a game shows the same gold ring as its buttons when the keyboard reaches it, no longer the browser's own blue or dark one
+
 ## 2026-12-23 — The plan's test addresses, measured again
 
 - The addresses in the plan that open a game just before it is won or lost, a captain comes forward or a rival crosses the water lead there again
